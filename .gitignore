@@ -1,0 +1,7 @@
+build/
+
+# created when running mars_app from .
+shader_sources/
+*.yml
+*.log
+*.dot

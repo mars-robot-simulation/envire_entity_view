@@ -1,16 +1,17 @@
 /**
- * \file EntityViewWidget.hpp
+ * \file FrameTreeModel.hpp
  * \author Julian Liersch
  * \brief todo
  *
  */
-
 #pragma once
+
 #include <QAbstractItemModel>
 #include <envire_core/graph/TreeView.hpp>
 #include <mars_interfaces/Logging.hpp>
 
 #include "FrameTreeNode.hpp"
+
 
 namespace mars
 {

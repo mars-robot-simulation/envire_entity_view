@@ -5,14 +5,15 @@
  *          present the current EnviRe environment from main_gui.
  *
  */
-
 #pragma once
+
 #include <lib_manager/LibManager.hpp>
 #include <lib_manager/LibInterface.hpp>
 #include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars/main_gui/GuiInterface.h>
 
 #include <mars_interfaces/Logging.hpp>
+#include <cassert>
 
 #include "EntityViewWidget.hpp"
 

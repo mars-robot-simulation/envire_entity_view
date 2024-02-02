@@ -1,4 +1,20 @@
+/**
+ * \file FrameTreeModel.cpp
+ * \author Julian Liersch
+ *
+ */
+
+/* Conventions:
+ *   - the includes should be defined in the header file
+ *   - atomic variables should use snake_case
+ *   - instances of classes should use camelCase
+ *   - method names are camelCase
+ *   - always use braces
+ *   - braces start in new line
+ *   - indent with four tabs
+ */
 #include "FrameTreeModel.hpp"
+
 
 namespace mars
 {
@@ -6,7 +22,7 @@ namespace mars
     {
         FrameTreeModel::FrameTreeModel(QObject* parent, std::shared_ptr<envire::core::TreeView> treeViewOnEnvireGraph) : 
             QAbstractItemModel(parent),
-            root_(new FrameTreeNode)
+            root_(nullptr)
         {
             setupFromGraph(std::const_pointer_cast<const envire::core::TreeView>(treeViewOnEnvireGraph));
         }
@@ -53,9 +69,14 @@ namespace mars
         // --- other methods ---
         void FrameTreeModel::setupFromGraph(const std::shared_ptr<const envire::core::TreeView> treeViewOnEnvireGraph)
         {
-            LOG_WARN("setting up model from graph at %x", &treeViewOnEnvireGraph);
-
             // setup model from graph
+            root_ = new FrameTreeNode(nullptr);
+            for(auto rel: treeViewOnEnvireGraph->tree)
+            {
+                root_->appendChild(new FrameTreeNode(root_));
+            }
+
+            LOG_INFO("number of nodes %s", std::to_string(root_->childrenCount()).c_str());
         }
     } // end namespace entity_view
 } // end namespace mars

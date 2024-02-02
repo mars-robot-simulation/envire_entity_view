@@ -14,7 +14,7 @@
  *   - indent with four tabs
  */
 #include "EntityView.hpp"
-#include <cassert>
+
 
 namespace mars
 {

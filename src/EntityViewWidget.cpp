@@ -13,10 +13,12 @@
  *   - braces start in new line
  *   - indent with four tabs
  */
-
 #include "EntityViewWidget.hpp"
+
+// to be removed
 #include <QHBoxLayout>
 #include <QLabel>
+
 
 namespace mars
 {    namespace entity_view

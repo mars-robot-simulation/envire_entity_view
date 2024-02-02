@@ -10,6 +10,8 @@ find_package(lib_manager)
 lib_defaults()
 define_module_info()
 
+setup_qt()
+
 set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR} "${PROJECT_SOURCE_DIR}/cmake")
 
 set(DEFAULT_CONFIG_DIR "${CMAKE_INSTALL_PREFIX}/configuration/mars_default" CACHE STRING "The Default config dir to load")
@@ -50,17 +52,30 @@ include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
 include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/src )
 
 set(SOURCES_H
-       src/EntityView.hpp
+  src/EntityView.hpp
 )
 
 set(TARGET_SRC
-       src/EntityView.cpp
+  src/EntityView.cpp
 )
+
+# set(QT_MOC_HEADER
+# )
+
+# if (${USE_QT5})
+# qt5_wrap_cpp ( QT_MOC_HEADER_SRC ${QT_MOC_HEADER} )
+# else (${USE_QT5})
+# qt4_wrap_cpp ( QT_MOC_HEADER_SRC ${QT_MOC_HEADER} )
+# endif (${USE_QT5})
 
 #cmake variables
 #configure_file(${CMAKE_SOURCE_DIR}/config.h.in ${CMAKE_BINARY_DIR}/config.h @ONLY)
 include_directories("${CMAKE_BINARY_DIR}")
 add_library(${PROJECT_NAME} SHARED ${TARGET_SRC})
+
+if (${USE_QT5})
+qt5_use_modules(${PROJECT_NAME} Widgets)
+endif (${USE_QT5})
 
 IF (WIN32)
   set(WIN_LIBS -lwsock32 -lwinmm -lpthread)

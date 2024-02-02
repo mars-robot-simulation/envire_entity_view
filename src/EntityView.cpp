@@ -14,27 +14,36 @@
  *   - indent with four tabs
  */
 #include "EntityView.hpp"
-#include <mars_interfaces/Logging.hpp>
-
 
 namespace mars
 {
     namespace entity_view
     {
+
+
         EntityView::EntityView(lib_manager::LibManager* theManager) :
-            lib_manager::LibInterface(theManager),
-            mainGui_(nullptr)
+            lib_manager::LibInterface(theManager)
         {
+            std::cout << "init entity view" << std::endl;
             setupGUI();
         }
 
         EntityView::~EntityView()
-        {}
+        {
+        }
+
+        void EntityView::menuAction(int action, bool checked)
+        {
+            // window not created -> create
+            LOG_INFO("Entry clicked");
+            // window open -> top front
+        }
 
         void EntityView::setupGUI()
         {
-            mainGui_ = libManager->getLibraryAs<main_gui::GuiInterface>(std::string("main_gui"));
-            //mainGui_->addGenericMenuAction("Plugins/EntityView", 0, nullptr);
+            main_gui::GuiInterface* mainGui_ = 
+                libManager->getLibraryAs<main_gui::GuiInterface>(std::string("main_gui"));
+            mainGui_->addGenericMenuAction("Plugins/EntityView", 0, this);
         }
 
     } // end namespace entity_view

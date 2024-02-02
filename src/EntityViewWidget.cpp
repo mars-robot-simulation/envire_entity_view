@@ -16,20 +16,23 @@
 
 #include "EntityViewWidget.hpp"
 #include <QHBoxLayout>
+#include <QLabel>
 
 namespace mars
-{
-    namespace entity_view
+{    namespace entity_view
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
-            tmp_(new QLabel(parent))
+            frameTreeView_(new QTreeView(parent)),
+            frameTreeModel_(new FrameTreeModel(parent, mars::interfaces::ControlCenter::graphTreeView))
         {
-            tmp_->setText("Hello world");
+            frameTreeView_->setModel(frameTreeModel_);
+            QLabel* tmp = new QLabel(parent);
+            tmp->setText("Hello world");
             QHBoxLayout* layout = new QHBoxLayout(parent);
-            layout->addWidget(tmp_);
+            layout->addWidget(frameTreeView_);
+            layout->addWidget(tmp);
             setLayout(layout);
         }
-
     } // end namespace entity_view
 } // end namespace mars

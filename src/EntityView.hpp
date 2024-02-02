@@ -49,7 +49,7 @@ namespace mars
                 outLibraryPtr = libManager->getLibraryAs<T>(libraryName);
                 if (!outLibraryPtr)
                 {
-                    LOG_ERROR("EntityView could not get ", libraryName.c_str(), " from library manager.");
+                    LOG_ERROR("EntityView could not get library \"%s\" from library manager.", libraryName.c_str());
                     return;
                 }
             }

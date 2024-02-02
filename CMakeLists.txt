@@ -54,11 +54,15 @@ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/src )
 set(SOURCES_H
   src/EntityView.hpp
   src/EntityViewWidget.hpp
+  src/model/FrameTreeModel.hpp
+  src/model/FrameTreeNode.hpp
 )
 
 set(TARGET_SRC
   src/EntityView.cpp
   src/EntityViewWidget.cpp
+  src/model/FrameTreeModel.cpp
+  src/model/FrameTreeNode.cpp
 )
 
 # set(QT_MOC_HEADER
@@ -94,7 +98,6 @@ TARGET_LINK_LIBRARIES(${PROJECT_NAME}
             ${PKGCONFIG_LIBRARIES}
             ${WIN_LIBS}
 )
-
 
 
 if(WIN32)

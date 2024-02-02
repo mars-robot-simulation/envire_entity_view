@@ -7,10 +7,15 @@
 
 #pragma once
 
+#include <QTreeView>
+
 #include <mars/main_gui/BaseWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
+#include <mars_interfaces/sim/ControlCenter.h>
+#include <envire_core/graph/TreeView.hpp>
+#include <mars_interfaces/Logging.hpp>
 
-#include <QLabel>
+#include "model/FrameTreeModel.hpp"
 
 namespace mars
 {
@@ -28,7 +33,8 @@ namespace mars
             EntityViewWidget(EntityViewWidget&&) = delete;
             void operator=(EntityViewWidget&&) = delete;
         private:
-            QLabel* tmp_;
+            QTreeView* frameTreeView_;
+            FrameTreeModel* frameTreeModel_;
         };
     } // end namespace entity_view
 } // end namespace mars

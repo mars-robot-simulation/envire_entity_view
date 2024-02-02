@@ -25,8 +25,8 @@ namespace mars
         EntityView::EntityView(lib_manager::LibManager* theManager) :
             lib_manager::LibInterface(theManager)
         {
-            getLibrary<cfg_manager::CFGManagerInterface>(std::string{"cfg_manager"}, cfg_);
-            getLibrary<main_gui::GuiInterface>(std::string{"main_gui"}, mainGui_);
+            getLibrary("cfg_manager", cfg_);
+            getLibrary("main_gui", mainGui_);
 
             assert(cfg_ != nullptr);
             assert(mainGui_ != nullptr);

@@ -14,6 +14,7 @@
  *   - indent with four tabs
  */
 #include "EntityView.hpp"
+#include <cassert>
 
 namespace mars
 {
@@ -24,26 +25,56 @@ namespace mars
         EntityView::EntityView(lib_manager::LibManager* theManager) :
             lib_manager::LibInterface(theManager)
         {
-            std::cout << "init entity view" << std::endl;
+            getLibrary<cfg_manager::CFGManagerInterface>(std::string{"cfg_manager"}, cfg_);
+            getLibrary<main_gui::GuiInterface>(std::string{"main_gui"}, mainGui_);
+
+            assert(cfg_ != nullptr);
+            assert(mainGui_ != nullptr);
+
             setupGUI();
         }
 
         EntityView::~EntityView()
         {
+            if(mainGui_)
+            {
+                libManager->releaseLibrary(mainGui_->getLibName());
+            }
+            if(cfg_)
+            {
+                libManager->releaseLibrary(cfg_->getLibName());
+            }
+
+            if(entityViewWidget_)
+            {
+                delete entityViewWidget_;
+            }
         }
 
         void EntityView::menuAction(int action, bool checked)
         {
-            // window not created -> create
-            LOG_INFO("Entry clicked");
-            // window open -> top front
+            // widget not ready? Create!
+            if(!entityViewWidget_)
+            {
+                entityViewWidget_ = new EntityViewWidget(nullptr, cfg_);
+            }
+
+            // Toggle docking of widget
+            if (entityViewWidget_->isHidden())
+            {
+                mainGui_->addDockWidget(entityViewWidget_, 1);
+                entityViewWidget_->show();
+            }
+            else
+            {
+                entityViewWidget_->hide();
+                mainGui_->removeDockWidget(entityViewWidget_, 1);
+            }
         }
 
         void EntityView::setupGUI()
         {
-            main_gui::GuiInterface* mainGui_ = 
-                libManager->getLibraryAs<main_gui::GuiInterface>(std::string("main_gui"));
-            mainGui_->addGenericMenuAction("Plugins/EntityView", 0, this);
+            mainGui_->addGenericMenuAction("View/EntityView", 0, this);
         }
 
     } // end namespace entity_view

@@ -7,11 +7,14 @@
  */
 
 #pragma once
-#include <lib_manager/LibInterface.hpp>
 #include <lib_manager/LibManager.hpp>
+#include <lib_manager/LibInterface.hpp>
+#include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars/main_gui/GuiInterface.h>
-#include <iostream>
+
 #include <mars_interfaces/Logging.hpp>
+
+#include "EntityViewWidget.hpp"
 
 
 namespace mars
@@ -40,7 +43,23 @@ namespace mars
             virtual void menuAction(int action, bool checked);
 
         private:
+            template <class T>
+            void getLibrary(const std::string& libraryName, T*& outLibraryPtr)
+            {
+                outLibraryPtr = libManager->getLibraryAs<T>(libraryName);
+                if (!outLibraryPtr)
+                {
+                    LOG_ERROR("EntityView could not get ", libraryName.c_str(), " from library manager.");
+                    return;
+                }
+            }
             void setupGUI();
+
+            // library pointers
+            main_gui::GuiInterface* mainGui_;
+            cfg_manager::CFGManagerInterface* cfg_;
+
+            EntityViewWidget* entityViewWidget_;
         };
 
     } // end namespace entity_view

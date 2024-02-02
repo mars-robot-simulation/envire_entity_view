@@ -53,10 +53,12 @@ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/src )
 
 set(SOURCES_H
   src/EntityView.hpp
+  src/EntityViewWidget.hpp
 )
 
 set(TARGET_SRC
   src/EntityView.cpp
+  src/EntityViewWidget.cpp
 )
 
 # set(QT_MOC_HEADER

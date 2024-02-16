@@ -51,10 +51,7 @@ namespace mars
 
         void FrameTree::addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId)
         {
-            // Search parent TODO
             auto& parent = nodeLookup_.at(parentFrameId);
-
-            // Append child to parent
             FrameTreeNode* childNode = new FrameTreeNode(childFrameId);
             parent->appendChild(childNode);
             nodeLookup_[childFrameId] = childNode;

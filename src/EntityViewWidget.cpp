@@ -15,11 +15,12 @@
  */
 #include "EntityViewWidget.hpp"
 
+#include <QModelIndex>
 
 // to be removed
 #include <QHBoxLayout>
 #include <QLabel>
-#include <iostream>
+
 
 namespace mars
 {    namespace entity_view
@@ -31,6 +32,8 @@ namespace mars
         {
             frameTreeView_->setHeaderHidden(true);
             frameTreeView_->setModel(frameTreeModel_);
+            // Expand root node
+            frameTreeView_->setExpanded(frameTreeModel_->index(0,0,QModelIndex{}), true);
 
             QLabel* tmp = new QLabel(parent);
             tmp->setText("Hello world");

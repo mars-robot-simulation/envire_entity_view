@@ -18,7 +18,7 @@ namespace mars
         class FrameTreeNode
         {
         public:
-            FrameTreeNode(const envire::core::FrameId& frameId, FrameTreeNode* parent=nullptr);
+            FrameTreeNode(const envire::core::FrameId& frameId);
             ~FrameTreeNode();
 
             // --- rule of five ---

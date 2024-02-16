@@ -18,6 +18,7 @@
 #include <iostream>
 #include <QString>
 
+
 namespace mars
 {
     namespace entity_view
@@ -42,7 +43,9 @@ namespace mars
         QVariant FrameTreeModel::data(const QModelIndex& index, int role) const
         {
             if (!index.isValid() || role != Qt::DisplayRole)
-                return {};
+            {
+                return QVariant{};
+            }
 
             const FrameTreeNode* node = static_cast<const FrameTreeNode*>(index.internalPointer());
             return QString::fromStdString(node->getFrameId());
@@ -55,23 +58,37 @@ namespace mars
                 return QModelIndex{};
             }
 
-            FrameTreeNode* parentNode = parent.isValid() ?
-                static_cast<FrameTreeNode*>(parent.internalPointer())
-                : frameTree_->getRootNode();
-            
-            FrameTreeNode* childNode = parentNode->child(row);
-            if (childNode)
+            if (!parent.isValid())
             {
-                return createIndex(row, column, childNode);
+                if (row == 0 && column == 0)
+                {
+                    return createIndex(0, 0, frameTree_->getRootNode());
+                }
+
+                return QModelIndex{};
             }
 
-            return QModelIndex{};
+            FrameTreeNode* parentNode = static_cast<FrameTreeNode*>(parent.internalPointer());
+            if (row < 0 || row >= parentNode->childrenCount())
+            {
+                return QModelIndex{};
+            }
+
+            FrameTreeNode* childNode = parentNode->child(row);
+            if (!childNode)
+            {
+                return QModelIndex();
+            }
+
+            return createIndex(row, column, childNode);
         }
 
         QModelIndex FrameTreeModel::parent(const QModelIndex& index) const
         {
             if (!index.isValid())
-                return {};
+            {
+                return QModelIndex{};
+            }
 
             FrameTreeNode* node = static_cast<FrameTreeNode*>(index.internalPointer());
             if (node->isRoot())
@@ -88,10 +105,13 @@ namespace mars
             if (parent.column() > 0)
                 return 0;
 
-            const FrameTreeNode* parentNode = parent.isValid() ? 
-                static_cast<const FrameTreeNode*>(parent.internalPointer())
-                : frameTree_->getRootNode();
+            if (!parent.isValid())
+            {
+                // child is root node which is unique
+                return 1;
+            }
 
+            const FrameTreeNode* parentNode = static_cast<const FrameTreeNode*>(parent.internalPointer());
             return parentNode->childrenCount();
         }
 
@@ -111,7 +131,6 @@ namespace mars
             // traverse graph
             auto root = envireGraph_->vertex(frameTree_->getRootFrameId());
             envireGraph_->breadthFirstSearch(root, boost::visitor(FrameTreeBuilder(*frameTree_)));
-            std::cout << "root: " << frameTree_->getRootFrameId() << "; nodes: " << frameTree_->getNumberOfNodes() << std::endl;
         }
     } // end namespace entity_view
 } // end namespace mars

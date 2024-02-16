@@ -20,9 +20,9 @@ namespace mars
 {
     namespace entity_view
     {
-        FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId, FrameTreeNode* parent) :
+        FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId) :
             frameId_(frameId),
-            parent_(parent)
+            parent_(nullptr)
         {}
 
         FrameTreeNode::~FrameTreeNode()
@@ -38,6 +38,7 @@ namespace mars
 
         void FrameTreeNode::appendChild(FrameTreeNode* child)
         {
+            child->parent_ = this;
             children_.push_back(child);
         }
 
@@ -58,7 +59,7 @@ namespace mars
 
         int FrameTreeNode::row() const
         {
-            if(!parent_)
+            if(isRoot())
             {
                 return 0;
             }

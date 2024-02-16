@@ -33,7 +33,7 @@ namespace mars
             frameTreeView_->setModel(frameTreeModel_);
 
             QLabel* tmp = new QLabel(parent);
-            tmp->setText("test world");
+            tmp->setText("Hello world");
             QHBoxLayout* layout = new QHBoxLayout(parent);
             layout->addWidget(frameTreeView_);
             layout->addWidget(tmp);

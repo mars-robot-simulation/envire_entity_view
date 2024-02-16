@@ -80,5 +80,10 @@ namespace mars
         {
             return frameId_;
         }
+
+        bool FrameTreeNode::isRoot() const
+        {
+            return parent_ == nullptr;
+        }
     } // end namespace entity_view
 } // end namespace mars

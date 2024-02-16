@@ -34,11 +34,12 @@ namespace mars
             int row() const;
             int childrenCount() const;
             QVector<FrameTreeNode*> children();
+            bool isRoot() const;
 
             // --- data ---
             const envire::core::FrameId& getFrameId() const;
         private:
-            const envire::core::FrameId& frameId_;
+            const envire::core::FrameId frameId_;
             FrameTreeNode* parent_;
             QVector<FrameTreeNode*> children_;
         };

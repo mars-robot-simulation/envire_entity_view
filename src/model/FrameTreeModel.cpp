@@ -1,7 +1,7 @@
 /**
  * \file FrameTreeModel.cpp
  * \author Julian Liersch
- *
+ * \brief Based on https://doc.qt.io/qt-6/qtwidgets-itemviews-simpletreemodel-example.html
  */
 
 /* Conventions:
@@ -15,6 +15,8 @@
  */
 #include "FrameTreeModel.hpp"
 
+#include <iostream>
+#include <QString>
 
 namespace mars
 {
@@ -23,56 +25,93 @@ namespace mars
         FrameTreeModel::FrameTreeModel(const envire::core::FrameId& rootFrameId, QObject* parent) :
             QAbstractItemModel(parent),
             envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
-            rootNode_(new FrameTreeNode(rootFrameId, nullptr))
+            frameTree_(new FrameTree(rootFrameId))
         {
             setupModelFromGraph();
         }
 
         FrameTreeModel::~FrameTreeModel() 
         {
-            if (rootNode_)
+            if (frameTree_)
             {
-                delete rootNode_;
+                delete frameTree_;
             }
         }
 
         // --- QAbstractItemModel ---
         QVariant FrameTreeModel::data(const QModelIndex& index, int role) const
         {
-            return QVariant();
+            if (!index.isValid() || role != Qt::DisplayRole)
+                return {};
+
+            const FrameTreeNode* node = static_cast<const FrameTreeNode*>(index.internalPointer());
+            return QString::fromStdString(node->getFrameId());
         }
 
         QModelIndex FrameTreeModel::index(int row, int column, const QModelIndex& parent) const
         {
-            return QModelIndex();
+            if (!hasIndex(row, column, parent))
+            {
+                return QModelIndex{};
+            }
+
+            FrameTreeNode* parentNode = parent.isValid() ?
+                static_cast<FrameTreeNode*>(parent.internalPointer())
+                : frameTree_->getRootNode();
+            
+            FrameTreeNode* childNode = parentNode->child(row);
+            if (childNode)
+            {
+                return createIndex(row, column, childNode);
+            }
+
+            return QModelIndex{};
         }
 
         QModelIndex FrameTreeModel::parent(const QModelIndex& index) const
         {
-            return QModelIndex();
+            if (!index.isValid())
+                return {};
+
+            FrameTreeNode* node = static_cast<FrameTreeNode*>(index.internalPointer());
+            if (node->isRoot())
+            {
+                return QModelIndex{};
+            }
+
+            FrameTreeNode* parentNode = node->parent();
+            return createIndex(parentNode->row(), 0, parentNode);
         }
         
         int FrameTreeModel::rowCount(const QModelIndex& parent) const
         {
-            return 0;
+            if (parent.column() > 0)
+                return 0;
+
+            const FrameTreeNode* parentNode = parent.isValid() ? 
+                static_cast<const FrameTreeNode*>(parent.internalPointer())
+                : frameTree_->getRootNode();
+
+            return parentNode->childrenCount();
         }
 
         int FrameTreeModel::columnCount(const QModelIndex& parent) const
         {
-            return 0;
+            return 1;
         }
 
         QVariant FrameTreeModel::headerData(int section, Qt::Orientation orientation, int role) const
         {
-            return QVariant();
+            return QVariant{};
         }
 
         // --- other methods ---
         void FrameTreeModel::setupModelFromGraph()
         {
             // traverse graph
-            auto root = envireGraph_->vertex(rootNode_->getFrameId());
-            envireGraph_->breadthFirstSearch(root, boost::visitor(Visitor()));
+            auto root = envireGraph_->vertex(frameTree_->getRootFrameId());
+            envireGraph_->breadthFirstSearch(root, boost::visitor(FrameTreeBuilder(*frameTree_)));
+            std::cout << "root: " << frameTree_->getRootFrameId() << "; nodes: " << frameTree_->getNumberOfNodes() << std::endl;
         }
     } // end namespace entity_view
 } // end namespace mars

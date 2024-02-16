@@ -56,6 +56,7 @@ set(SOURCES_H
   src/EntityViewWidget.hpp
   src/model/FrameTreeModel.hpp
   src/model/FrameTreeNode.hpp
+  src/model/FrameTree.hpp
 )
 
 set(TARGET_SRC
@@ -63,6 +64,7 @@ set(TARGET_SRC
   src/EntityViewWidget.cpp
   src/model/FrameTreeModel.cpp
   src/model/FrameTreeNode.cpp
+  src/model/FrameTree.cpp
 )
 
 # set(QT_MOC_HEADER

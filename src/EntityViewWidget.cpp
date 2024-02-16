@@ -29,6 +29,7 @@ namespace mars
             frameTreeView_(new QTreeView(parent)),
             frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, parent))
         {
+            frameTreeView_->setHeaderHidden(true);
             frameTreeView_->setModel(frameTreeModel_);
 
             QLabel* tmp = new QLabel(parent);

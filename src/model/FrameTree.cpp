@@ -22,7 +22,9 @@ namespace mars
     {
         FrameTree::FrameTree(const envire::core::FrameId& rootFrameId) :
             root_(new FrameTreeNode{rootFrameId})
-        {}
+        {
+            nodeLookup_[rootFrameId] = root_;
+        }
 
         FrameTree::~FrameTree()
         {
@@ -50,10 +52,12 @@ namespace mars
         void FrameTree::addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId)
         {
             // Search parent TODO
-            const auto& parent = root_;
+            auto& parent = nodeLookup_.at(parentFrameId);
 
             // Append child to parent
-            parent->appendChild(new FrameTreeNode(childFrameId));
+            FrameTreeNode* childNode = new FrameTreeNode(childFrameId);
+            parent->appendChild(childNode);
+            nodeLookup_[childFrameId] = childNode;
         }
     } // end namespace entity_view
-} // end namespace mars
+} // end namespace marsGraph parsen

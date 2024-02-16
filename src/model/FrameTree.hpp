@@ -40,6 +40,7 @@ namespace mars
             void addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId);
         private:
             FrameTreeNode* root_;
+            std::unordered_map<envire::core::FrameId, FrameTreeNode*> nodeLookup_;
         };
 
         struct FrameTreeBuilder : public boost::default_bfs_visitor

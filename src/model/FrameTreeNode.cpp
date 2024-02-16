@@ -75,5 +75,10 @@ namespace mars
         {
             return children_;
         }
+
+        const envire::core::FrameId& FrameTreeNode::getFrameId() const
+        {
+            return frameId_;
+        }
     } // end namespace entity_view
 } // end namespace mars

@@ -71,6 +71,8 @@ namespace mars
         void FrameTreeModel::setupModelFromGraph()
         {
             // traverse graph
+            auto root = envireGraph_->vertex(rootNode_->getFrameId());
+            envireGraph_->breadthFirstSearch(root, boost::visitor(Visitor()));
         }
     } // end namespace entity_view
 } // end namespace mars

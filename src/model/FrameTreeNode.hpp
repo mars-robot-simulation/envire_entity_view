@@ -36,7 +36,7 @@ namespace mars
             QVector<FrameTreeNode*> children();
 
             // --- data ---
-            // TODO
+            const envire::core::FrameId& getFrameId() const;
         private:
             const envire::core::FrameId& frameId_;
             FrameTreeNode* parent_;

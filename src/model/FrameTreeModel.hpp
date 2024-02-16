@@ -8,6 +8,7 @@
 
 #include <QAbstractItemModel>
 #include <envire_core/items/ItemBase.hpp>
+#include <envire_core/graph/GraphTypes.hpp>
 #include <envire_core/graph/EnvireGraph.hpp>
 #include <mars_interfaces/sim/ControlCenter.h>
 
@@ -18,6 +19,8 @@ namespace mars
 {
     namespace entity_view
     {
+        using vertex_descriptor = envire::core::EnvireGraph::vertex_descriptor;
+
         class FrameTreeModel : public QAbstractItemModel
         {
         public:
@@ -42,6 +45,18 @@ namespace mars
 
             std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             FrameTreeNode* rootNode_;
+        };
+
+        struct Visitor : public boost::default_bfs_visitor
+        {
+            template <typename Edge, typename Graph>
+            void tree_edge(Edge e, const Graph& g)
+            {
+                const auto& source = boost::source(e, g);
+                const auto& target = boost::target(e, g);
+                std::cout << "tree edge from " << boost::get(&envire::core::Frame::id, g, source) << 
+                    " to " << boost::get(&envire::core::Frame::id, g, target) << std::endl;
+            }
         };
     } // end namespace entity_view
 } // end namespace mars

@@ -18,13 +18,13 @@
 // to be removed
 #include <QHBoxLayout>
 #include <QLabel>
-
+#include <iostream>
 
 namespace mars
 {    namespace entity_view
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
-            main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
+            mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
             frameTreeView_(new QTreeView(parent)),
             frameTreeModel_(new FrameTreeModel(parent, mars::interfaces::ControlCenter::graphTreeView))
         {

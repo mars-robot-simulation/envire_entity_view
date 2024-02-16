@@ -21,7 +21,7 @@ namespace mars
 {
     namespace entity_view
     {
-        class EntityViewWidget : public main_gui::BaseWidget
+        class EntityViewWidget : public mars::main_gui::BaseWidget
         {
         public:
             EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg);

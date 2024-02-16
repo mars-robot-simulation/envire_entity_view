@@ -23,7 +23,9 @@ namespace mars
 
 
         EntityView::EntityView(lib_manager::LibManager* theManager) :
-            lib_manager::LibInterface(theManager)
+            lib_manager::LibInterface(theManager), 
+            mars::main_gui::MenuInterface(),
+            entityViewWidget_(nullptr)
         {
             getLibrary("cfg_manager", cfg_);
             getLibrary("main_gui", mainGui_);
@@ -61,7 +63,7 @@ namespace mars
 
             // Toggle docking of widget
             if (entityViewWidget_->isHidden())
-            {
+            {            
                 mainGui_->addDockWidget(entityViewWidget_, 1);
                 entityViewWidget_->show();
             }

@@ -10,8 +10,6 @@
 
 #include <mars/main_gui/BaseWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
-#include <mars_interfaces/sim/ControlCenter.h>
-#include <envire_core/graph/TreeView.hpp>
 #include <mars_interfaces/Logging.hpp>
 
 #include "model/FrameTreeModel.hpp"

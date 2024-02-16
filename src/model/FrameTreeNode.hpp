@@ -8,6 +8,8 @@
 
 #include <QVector>
 
+#include <envire_core/items/ItemBase.hpp>
+
 
 namespace mars
 {
@@ -16,7 +18,7 @@ namespace mars
         class FrameTreeNode
         {
         public:
-            FrameTreeNode(FrameTreeNode* parent=nullptr);
+            FrameTreeNode(const envire::core::FrameId& frameId, FrameTreeNode* parent=nullptr);
             ~FrameTreeNode();
 
             // --- rule of five ---
@@ -36,8 +38,9 @@ namespace mars
             // --- data ---
             // TODO
         private:
-            QVector<FrameTreeNode*> children_;
+            const envire::core::FrameId& frameId_;
             FrameTreeNode* parent_;
+            QVector<FrameTreeNode*> children_;
         };
     } // end namespace entity_view
 } // end namespace mars

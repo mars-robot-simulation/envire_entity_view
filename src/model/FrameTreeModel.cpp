@@ -20,18 +20,19 @@ namespace mars
 {
     namespace entity_view
     {
-        FrameTreeModel::FrameTreeModel(QObject* parent, std::shared_ptr<envire::core::TreeView> treeViewOnEnvireGraph) : 
+        FrameTreeModel::FrameTreeModel(const envire::core::FrameId& rootFrameId, QObject* parent) :
             QAbstractItemModel(parent),
-            root_(nullptr)
+            envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
+            rootNode_(new FrameTreeNode(rootFrameId, nullptr))
         {
-            setupFromGraph(std::const_pointer_cast<const envire::core::TreeView>(treeViewOnEnvireGraph));
+            setupModelFromGraph();
         }
 
         FrameTreeModel::~FrameTreeModel() 
         {
-            if (root_)
+            if (rootNode_)
             {
-                delete root_;
+                delete rootNode_;
             }
         }
 
@@ -67,16 +68,9 @@ namespace mars
         }
 
         // --- other methods ---
-        void FrameTreeModel::setupFromGraph(const std::shared_ptr<const envire::core::TreeView> treeViewOnEnvireGraph)
+        void FrameTreeModel::setupModelFromGraph()
         {
-            // setup model from graph
-            root_ = new FrameTreeNode(nullptr);
-            for(auto rel: treeViewOnEnvireGraph->tree)
-            {
-                root_->appendChild(new FrameTreeNode(root_));
-            }
-
-            LOG_INFO("number of nodes %s", std::to_string(root_->childrenCount()).c_str());
+            // traverse graph
         }
     } // end namespace entity_view
 } // end namespace mars

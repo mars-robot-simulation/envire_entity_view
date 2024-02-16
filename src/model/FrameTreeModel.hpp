@@ -7,8 +7,9 @@
 #pragma once
 
 #include <QAbstractItemModel>
-#include <envire_core/graph/TreeView.hpp>
-#include <mars_interfaces/Logging.hpp>
+#include <envire_core/items/ItemBase.hpp>
+#include <envire_core/graph/EnvireGraph.hpp>
+#include <mars_interfaces/sim/ControlCenter.h>
 
 #include "FrameTreeNode.hpp"
 
@@ -20,7 +21,7 @@ namespace mars
         class FrameTreeModel : public QAbstractItemModel
         {
         public:
-            FrameTreeModel(QObject* parent = nullptr, std::shared_ptr<envire::core::TreeView> treeViewOnEnvireGraph = nullptr);
+            FrameTreeModel(const envire::core::FrameId& rootFrameId, QObject* parent = nullptr);
             virtual ~FrameTreeModel();
 
             // --- rule of five ---
@@ -36,11 +37,11 @@ namespace mars
             int rowCount(const QModelIndex& parent) const;
             int columnCount(const QModelIndex& parent) const;
             QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
-
-            // --- other ---
-            void setupFromGraph(const std::shared_ptr<const envire::core::TreeView> treeViewOnEnvireGraph);
         private:
-            FrameTreeNode* root_;
-        };    
+            void setupModelFromGraph();
+
+            std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
+            FrameTreeNode* rootNode_;
+        };
     } // end namespace entity_view
 } // end namespace mars

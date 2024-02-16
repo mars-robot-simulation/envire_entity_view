@@ -63,7 +63,7 @@ namespace mars
 
             // Toggle docking of widget
             if (entityViewWidget_->isHidden())
-            {            
+            {
                 mainGui_->addDockWidget(entityViewWidget_, 1);
                 entityViewWidget_->show();
             }

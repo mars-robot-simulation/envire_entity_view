@@ -20,7 +20,8 @@ namespace mars
 {
     namespace entity_view
     {
-        FrameTreeNode::FrameTreeNode(FrameTreeNode* parent) :
+        FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId, FrameTreeNode* parent) :
+            frameId_(frameId),
             parent_(parent)
         {}
 

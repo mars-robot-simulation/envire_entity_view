@@ -15,6 +15,7 @@
  */
 #include "EntityViewWidget.hpp"
 
+
 // to be removed
 #include <QHBoxLayout>
 #include <QLabel>
@@ -26,11 +27,12 @@ namespace mars
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
             frameTreeView_(new QTreeView(parent)),
-            frameTreeModel_(new FrameTreeModel(parent, mars::interfaces::ControlCenter::graphTreeView))
+            frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, parent))
         {
             frameTreeView_->setModel(frameTreeModel_);
+
             QLabel* tmp = new QLabel(parent);
-            tmp->setText("Hello world");
+            tmp->setText("test world");
             QHBoxLayout* layout = new QHBoxLayout(parent);
             layout->addWidget(frameTreeView_);
             layout->addWidget(tmp);

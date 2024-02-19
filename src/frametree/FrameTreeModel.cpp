@@ -16,7 +16,7 @@
 #include "FrameTreeModel.hpp"
 
 #include <QString>
-
+#include <QFont>
 
 namespace mars
 {
@@ -41,13 +41,29 @@ namespace mars
         // --- QAbstractItemModel ---
         QVariant FrameTreeModel::data(const QModelIndex& index, int role) const
         {
-            if (!index.isValid() || role != Qt::DisplayRole)
+            if (!index.isValid())
             {
                 return QVariant{};
             }
 
-            const FrameTreeNode* node = static_cast<const FrameTreeNode*>(index.internalPointer());
-            return node->displayName();
+            if (role == Qt::DisplayRole)
+            {
+                const FrameTreeNode* node = static_cast<const FrameTreeNode*>(index.internalPointer());
+                return node->displayName();
+            }
+            else if (role == Qt::FontRole)
+            {
+                const FrameTreeNode* node = static_cast<const FrameTreeNode*>(index.internalPointer());
+                QFont font;
+                if (node->isFrame())
+                {
+                    font.setBold(true);
+                }
+                return font;
+            }
+
+
+            return QVariant{};
         }
 
         QModelIndex FrameTreeModel::index(int row, int column, const QModelIndex& parent) const

@@ -47,7 +47,7 @@ namespace mars
             }
 
             const FrameTreeNode* node = static_cast<const FrameTreeNode*>(index.internalPointer());
-            return QString::fromStdString(node->getFrameId());
+            return node->displayName();
         }
 
         QModelIndex FrameTreeModel::index(int row, int column, const QModelIndex& parent) const

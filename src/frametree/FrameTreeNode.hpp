@@ -7,6 +7,7 @@
 #pragma once
 
 #include <QVector>
+#include <QString>
 
 #include <envire_core/items/ItemBase.hpp>
 
@@ -15,10 +16,19 @@ namespace mars
 {
     namespace entity_view
     {
+        enum class NodeType 
+        {
+            kFrameNode = 10,
+            kTransformationNode = 20,
+            kChildrenGroupNode = 30,
+            kDataItemGroupNode = 40,
+            kDataItemNode = 50
+        };
+
         class FrameTreeNode
         {
         public:
-            FrameTreeNode(const envire::core::FrameId& frameId);
+            FrameTreeNode(const envire::core::FrameId& frameId, NodeType nodeType);
             ~FrameTreeNode();
 
             // --- rule of five ---
@@ -35,12 +45,21 @@ namespace mars
             int childrenCount() const;
             QVector<FrameTreeNode*> children();
             bool isRoot() const;
+            void setParent(FrameTreeNode* parent);
 
             // --- data ---
+            const QString displayName() const;
             const envire::core::FrameId& getFrameId() const;
+            NodeType getNodeType() const;
+            bool isFrame() const;
         private:
+            const NodeType nodeType_;
             const envire::core::FrameId frameId_;
             FrameTreeNode* parent_;
+            FrameTreeNode* transformationNode_;
+            // @childrenGroupNode: Used as parent for child frame nodes to add layes in tree view
+            FrameTreeNode* childrenGroupNode_;
+            FrameTreeNode* dataItemGroupNode_;
             QVector<FrameTreeNode*> children_;
         };
     } // end namespace entity_view

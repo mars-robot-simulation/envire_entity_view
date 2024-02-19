@@ -19,10 +19,28 @@ namespace mars
 {
     namespace entity_view
     {
-        FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId) :
-            frameId_(envire::core::FrameId{frameId}),
-            parent_(nullptr)
-        {}
+        FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId, NodeType nodeType) :
+            nodeType_(nodeType),
+            frameId_(frameId),
+            parent_(nullptr),
+            transformationNode_(nullptr),
+            childrenGroupNode_(nullptr),
+            dataItemGroupNode_(nullptr)
+        {
+            if (nodeType == NodeType::kFrameNode)
+            {
+                transformationNode_ = new FrameTreeNode{frameId, NodeType::kTransformationNode};
+                appendChild(transformationNode_);
+
+                childrenGroupNode_ = new FrameTreeNode{frameId, NodeType::kChildrenGroupNode};
+                appendChild(childrenGroupNode_);
+
+                dataItemGroupNode_ = new FrameTreeNode{frameId, NodeType::kDataItemGroupNode};
+                appendChild(dataItemGroupNode_);
+
+                // TODO: Add data item nodes by type
+            }
+        }
 
         FrameTreeNode::~FrameTreeNode()
         {
@@ -37,6 +55,12 @@ namespace mars
 
         void FrameTreeNode::appendChild(FrameTreeNode* child)
         {
+            if (isFrame() && child->isFrame())
+            {
+                childrenGroupNode_->appendChild(child);
+                return;
+            }
+
             child->parent_ = this;
             children_.push_back(child);
         }
@@ -76,14 +100,56 @@ namespace mars
             return children_;
         }
 
+        bool FrameTreeNode::isRoot() const
+        {
+            return parent_ == nullptr;
+        }
+
+        void FrameTreeNode::setParent(FrameTreeNode* parent)
+        {
+            parent_ = parent;
+        }
+
+        const QString FrameTreeNode::displayName() const
+        {
+            std::string name;
+            switch(getNodeType())
+            {
+                case NodeType::kFrameNode:
+                    name = std::string{getFrameId()};
+                    break;
+                case NodeType::kTransformationNode:
+                    name = std::string{"transformation"};
+                    break;
+                case NodeType::kChildrenGroupNode:
+                    name = std::string{"children"};
+                    name += " (" + std::to_string(childrenCount()) + ")";
+                    break;
+                case NodeType::kDataItemGroupNode:
+                    name = std::string{"data items"};
+                    name += " (" + std::to_string(childrenCount()) + ")";
+                    break;
+                default:
+                    throw std::logic_error("Not implemented yet");
+            }
+
+            return QString::fromStdString(name);
+        }
+
         const envire::core::FrameId& FrameTreeNode::getFrameId() const
         {
             return frameId_;
         }
 
-        bool FrameTreeNode::isRoot() const
+        NodeType FrameTreeNode::getNodeType() const
         {
-            return parent_ == nullptr;
+            return nodeType_;
         }
+
+        bool FrameTreeNode::isFrame() const
+        {
+            return getNodeType() == NodeType::kFrameNode;
+        }
+
     } // end namespace entity_view
 } // end namespace mars

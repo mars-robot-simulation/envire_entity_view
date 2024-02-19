@@ -21,7 +21,7 @@ namespace mars
     namespace entity_view
     {
         FrameTree::FrameTree(const envire::core::FrameId& rootFrameId) :
-            root_(new FrameTreeNode{rootFrameId})
+            root_(new FrameTreeNode{rootFrameId, NodeType::kFrameNode})
         {
             nodeLookup_[rootFrameId] = root_;
         }
@@ -52,7 +52,7 @@ namespace mars
         void FrameTree::addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId)
         {
             FrameTreeNode* const parent = nodeLookup_.at(parentFrameId);
-            FrameTreeNode* const childNode = new FrameTreeNode{childFrameId};
+            FrameTreeNode* const childNode = new FrameTreeNode{childFrameId, NodeType::kFrameNode};
             parent->appendChild(childNode);
             nodeLookup_[childFrameId] = childNode;
         }

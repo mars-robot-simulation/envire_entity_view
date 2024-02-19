@@ -20,8 +20,6 @@ namespace mars
 {
     namespace entity_view
     {
-
-
         EntityView::EntityView(lib_manager::LibManager* theManager) :
             lib_manager::LibInterface(theManager), 
             mars::main_gui::MenuInterface(),

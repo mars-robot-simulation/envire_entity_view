@@ -25,6 +25,7 @@ namespace mars
 
         class FrameTreeModel : public QAbstractItemModel
         {
+            Q_OBJECT
         public:
             FrameTreeModel(const envire::core::FrameId& rootFrameId, QObject* parent = nullptr);
             virtual ~FrameTreeModel();

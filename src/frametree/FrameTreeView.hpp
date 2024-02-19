@@ -1,0 +1,39 @@
+/**
+ * \file FrameTreeView.hpp
+ * \author Julian Liersch
+ * \brief todo
+ *
+ */
+#pragma once
+
+#include <QTreeView>
+
+
+namespace mars
+{
+    namespace entity_view
+    {
+        class FrameTreeView : public QTreeView
+        {
+            Q_OBJECT
+        public:
+            FrameTreeView(QWidget* parent = nullptr);
+            ~FrameTreeView() = default;
+
+            // --- rule of five ---
+            FrameTreeView(const FrameTreeView&) = delete;
+            void operator=(const FrameTreeView&) = delete;
+            FrameTreeView(FrameTreeView&&) = delete;
+            void operator=(FrameTreeView&&) = delete;
+
+            // --- QTreeView overrides ---
+            void setModel(QAbstractItemModel* model);
+
+        signals:
+            void signalSelectedItem(const QString& tmp);
+
+        private slots:
+            void emitSelectedItem();
+        };
+    } // end namespace entity_view
+} // end namespace mars

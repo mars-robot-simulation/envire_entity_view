@@ -54,32 +54,37 @@ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/src )
 set(SOURCES_H
   src/EntityView.hpp
   src/EntityViewWidget.hpp
-  src/model/FrameTreeModel.hpp
-  src/model/FrameTreeNode.hpp
-  src/model/FrameTree.hpp
+  src/frametree/FrameTreeModel.hpp
+  src/frametree/FrameTreeView.hpp
+  src/frametree/FrameTreeNode.hpp
+  src/frametree/FrameTree.hpp
 )
 
 set(TARGET_SRC
   src/EntityView.cpp
   src/EntityViewWidget.cpp
-  src/model/FrameTreeModel.cpp
-  src/model/FrameTreeNode.cpp
-  src/model/FrameTree.cpp
+  src/frametree/FrameTreeModel.cpp
+  src/frametree/FrameTreeView.cpp
+  src/frametree/FrameTreeNode.cpp
+  src/frametree/FrameTree.cpp
 )
 
-# set(QT_MOC_HEADER
-# )
+set(QT_MOC_HEADER
+  src/EntityViewWidget.hpp
+  src/frametree/FrameTreeModel.hpp
+  src/frametree/FrameTreeView.hpp
+)
 
-# if (${USE_QT5})
-# qt5_wrap_cpp ( QT_MOC_HEADER_SRC ${QT_MOC_HEADER} )
-# else (${USE_QT5})
-# qt4_wrap_cpp ( QT_MOC_HEADER_SRC ${QT_MOC_HEADER} )
-# endif (${USE_QT5})
+if (${USE_QT5})
+qt5_wrap_cpp ( QT_MOC_HEADER_SRC ${QT_MOC_HEADER} )
+else (${USE_QT5})
+qt4_wrap_cpp ( QT_MOC_HEADER_SRC ${QT_MOC_HEADER} )
+endif (${USE_QT5})
 
 #cmake variables
 #configure_file(${CMAKE_SOURCE_DIR}/config.h.in ${CMAKE_BINARY_DIR}/config.h @ONLY)
 include_directories("${CMAKE_BINARY_DIR}")
-add_library(${PROJECT_NAME} SHARED ${TARGET_SRC})
+add_library(${PROJECT_NAME} SHARED ${TARGET_SRC} ${QT_MOC_HEADER_SRC})
 
 if (${USE_QT5})
 qt5_use_modules(${PROJECT_NAME} Widgets)

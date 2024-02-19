@@ -19,7 +19,6 @@
 
 // to be removed
 #include <QHBoxLayout>
-#include <QLabel>
 
 
 namespace mars
@@ -27,20 +26,43 @@ namespace mars
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
-            frameTreeView_(new QTreeView(parent)),
-            frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, parent))
+            frameTreeView_(new FrameTreeView(parent)),
+            frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, parent)),
+            tmp_(new QLabel(parent))
         {
             frameTreeView_->setHeaderHidden(true);
             frameTreeView_->setModel(frameTreeModel_);
             // Expand root node
             frameTreeView_->setExpanded(frameTreeModel_->index(0,0,QModelIndex{}), true);
 
-            QLabel* tmp = new QLabel(parent);
-            tmp->setText("Hello world");
+            tmp_->setText("Hello world");
+            QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString)), this, SLOT(slotFrameTreeViewSelectionChanged(QString)));
+
             QHBoxLayout* layout = new QHBoxLayout(parent);
             layout->addWidget(frameTreeView_);
-            layout->addWidget(tmp);
+            layout->addWidget(tmp_);
             setLayout(layout);
+        }
+
+        EntityViewWidget::~EntityViewWidget()
+        {
+            if (tmp_)
+            {
+                delete tmp_;
+            }
+            if (frameTreeView_)
+            {
+                delete frameTreeView_;
+            }
+            if (frameTreeModel_)
+            {
+                delete frameTreeModel_;
+            }
+        }
+
+        void EntityViewWidget::slotFrameTreeViewSelectionChanged(const QString& tmp)
+        {
+            tmp_->setText(tmp);
         }
     } // end namespace entity_view
 } // end namespace mars

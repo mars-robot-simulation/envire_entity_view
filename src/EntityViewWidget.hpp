@@ -6,13 +6,13 @@
  */
 #pragma once
 
-#include <QTreeView>
-
 #include <mars/main_gui/BaseWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars_interfaces/Logging.hpp>
+#include <QLabel>
 
-#include "model/FrameTreeModel.hpp"
+#include "frametree/FrameTreeModel.hpp"
+#include "frametree/FrameTreeView.hpp"
 
 
 namespace mars
@@ -21,9 +21,10 @@ namespace mars
     {
         class EntityViewWidget : public mars::main_gui::BaseWidget
         {
+            Q_OBJECT
         public:
             EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg);
-            virtual ~EntityViewWidget() = default;
+            virtual ~EntityViewWidget();
 
             // --- rule of five ---
             EntityViewWidget(const EntityViewWidget&) = delete;
@@ -31,8 +32,13 @@ namespace mars
             EntityViewWidget(EntityViewWidget&&) = delete;
             void operator=(EntityViewWidget&&) = delete;
         private:
-            QTreeView* frameTreeView_;
+            FrameTreeView* frameTreeView_;
             FrameTreeModel* frameTreeModel_;
+
+            QLabel* tmp_;
+
+        private slots:
+            void slotFrameTreeViewSelectionChanged(const QString& tmp);
         };
     } // end namespace entity_view
 } // end namespace mars

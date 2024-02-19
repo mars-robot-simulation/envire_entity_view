@@ -15,13 +15,12 @@
  */
 #include "FrameTreeNode.hpp"
 
-
 namespace mars
 {
     namespace entity_view
     {
         FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId) :
-            frameId_(frameId),
+            frameId_(envire::core::FrameId{frameId}),
             parent_(nullptr)
         {}
 

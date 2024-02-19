@@ -15,7 +15,6 @@
  */
 #include "FrameTreeModel.hpp"
 
-#include <iostream>
 #include <QString>
 
 
@@ -131,6 +130,22 @@ namespace mars
             // traverse graph
             auto root = envireGraph_->vertex(frameTree_->getRootFrameId());
             envireGraph_->breadthFirstSearch(root, boost::visitor(FrameTreeBuilder(*frameTree_)));
+        }
+
+        // --- slots ---
+        void FrameTreeModel::slotRebuildTree()
+        {
+            const envire::core::FrameId rootFrameId = frameTree_->getRootFrameId();
+
+            // Reset model enclosure is required to ensure that old QModelIndex containing pointers 
+            // to nodes which will be removed won't be used anymore.
+            beginResetModel();
+            delete frameTree_;
+            frameTree_ = new FrameTree(rootFrameId);
+            setupModelFromGraph();
+            endResetModel();
+
+            emit dataChanged(QModelIndex{}, QModelIndex{});
         }
     } // end namespace entity_view
 } // end namespace mars

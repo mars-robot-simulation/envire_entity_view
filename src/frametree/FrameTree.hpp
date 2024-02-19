@@ -33,7 +33,7 @@ namespace mars
 
             // --- getter ---
             const envire::core::FrameId& getRootFrameId() const;
-            const int getNumberOfNodes() const;
+            const int getNumberOfFrames() const;
             FrameTreeNode* getRootNode();
 
             // --- tree structuring ---

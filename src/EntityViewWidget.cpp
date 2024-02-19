@@ -18,8 +18,8 @@
 #include <QModelIndex>
 
 // to be removed
-#include <QHBoxLayout>
-
+#include <QSplitter>
+#include <QVBoxLayout>
 
 namespace mars
 {    namespace entity_view
@@ -28,41 +28,30 @@ namespace mars
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
             frameTreeView_(new FrameTreeView(parent)),
             frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, parent)),
-            tmp_(new QLabel(parent))
+            detailWidgetPlaceholder_(new QLabel(parent)),
+            updateViewButton_(new QPushButton("Update view", parent))
         {
             frameTreeView_->setHeaderHidden(true);
             frameTreeView_->setModel(frameTreeModel_);
             // Expand root node
             frameTreeView_->setExpanded(frameTreeModel_->index(0,0,QModelIndex{}), true);
 
-            tmp_->setText("Hello world");
             QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString)), this, SLOT(slotFrameTreeViewSelectionChanged(QString)));
+            QObject::connect(updateViewButton_, SIGNAL(clicked()), frameTreeModel_, SLOT(slotRebuildTree()));
 
-            QHBoxLayout* layout = new QHBoxLayout(parent);
-            layout->addWidget(frameTreeView_);
-            layout->addWidget(tmp_);
+            QSplitter* splitter = new QSplitter(parent);
+            splitter->addWidget(frameTreeView_);
+            splitter->addWidget(detailWidgetPlaceholder_);
+
+            QVBoxLayout* layout = new QVBoxLayout(parent);
+            layout->addWidget(splitter);
+            layout->addWidget(updateViewButton_);
             setLayout(layout);
-        }
-
-        EntityViewWidget::~EntityViewWidget()
-        {
-            if (tmp_)
-            {
-                delete tmp_;
-            }
-            if (frameTreeView_)
-            {
-                delete frameTreeView_;
-            }
-            if (frameTreeModel_)
-            {
-                delete frameTreeModel_;
-            }
         }
 
         void EntityViewWidget::slotFrameTreeViewSelectionChanged(const QString& tmp)
         {
-            tmp_->setText(tmp);
+            detailWidgetPlaceholder_->setText(tmp);
         }
     } // end namespace entity_view
 } // end namespace mars

@@ -18,7 +18,6 @@
 
 #include <QItemSelection>
 
-#include <iostream>
 
 namespace mars
 {

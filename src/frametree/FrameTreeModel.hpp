@@ -48,6 +48,9 @@ namespace mars
 
             std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             FrameTree* frameTree_;
+
+        public slots:
+            void slotRebuildTree();
         };
     } // end namespace entity_view
 } // end namespace mars

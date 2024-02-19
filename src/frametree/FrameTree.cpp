@@ -44,15 +44,15 @@ namespace mars
             return root_->getFrameId();
         }
 
-        const int FrameTree::getNumberOfNodes() const
+        const int FrameTree::getNumberOfFrames() const
         {
-            return root_->childrenCount();
+            return nodeLookup_.size();
         }
 
         void FrameTree::addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId)
         {
-            auto& parent = nodeLookup_.at(parentFrameId);
-            FrameTreeNode* childNode = new FrameTreeNode(childFrameId);
+            FrameTreeNode* const parent = nodeLookup_.at(parentFrameId);
+            FrameTreeNode* const childNode = new FrameTreeNode{childFrameId};
             parent->appendChild(childNode);
             nodeLookup_[childFrameId] = childNode;
         }

@@ -9,10 +9,15 @@
 #include <mars/main_gui/BaseWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars_interfaces/Logging.hpp>
-#include <QLabel>
 
 #include "frametree/FrameTreeModel.hpp"
 #include "frametree/FrameTreeView.hpp"
+
+// Label as placeholder for detail widget
+#include <QLabel>
+
+// Update button as temporary solution to keep up to date with current envire graph
+#include <QPushButton>
 
 
 namespace mars
@@ -24,7 +29,7 @@ namespace mars
             Q_OBJECT
         public:
             EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg);
-            virtual ~EntityViewWidget();
+            virtual ~EntityViewWidget() = default;
 
             // --- rule of five ---
             EntityViewWidget(const EntityViewWidget&) = delete;
@@ -35,7 +40,8 @@ namespace mars
             FrameTreeView* frameTreeView_;
             FrameTreeModel* frameTreeModel_;
 
-            QLabel* tmp_;
+            QLabel* detailWidgetPlaceholder_;
+            QPushButton* updateViewButton_;
 
         private slots:
             void slotFrameTreeViewSelectionChanged(const QString& tmp);

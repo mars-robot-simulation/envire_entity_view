@@ -37,7 +37,10 @@ namespace mars
         void FrameTreeView::emitSelectedItem()
         {
             QModelIndex currentIndex = selectionModel()->currentIndex();
-            emit signalSelectedItem(QString::fromStdString(static_cast<std::string>(static_cast<FrameTreeNode*>(currentIndex.internalPointer())->getFrameId())));
+            FrameTreeNode* selectedNode = static_cast<FrameTreeNode*>(currentIndex.internalPointer());
+            const QString& frameId = QString::fromStdString(static_cast<std::string>(selectedNode->getFrameId()));
+            NodeType nodeType = selectedNode->getNodeType();
+            emit signalSelectedItem(frameId, nodeType);
         }
     } // end namespace entity_view
 } // end namespace mars

@@ -10,6 +10,7 @@
 #include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars_interfaces/Logging.hpp>
 
+#include "frametree/FrameTreeNode.hpp" // NodeType
 #include "frametree/FrameTreeModel.hpp"
 #include "frametree/FrameTreeView.hpp"
 
@@ -44,7 +45,7 @@ namespace mars
             QPushButton* updateViewButton_;
 
         private slots:
-            void slotFrameTreeViewSelectionChanged(const QString& tmp);
+            void slotFrameTreeViewSelectionChanged(const QString& frameId, NodeType nodeType);
         };
     } // end namespace entity_view
 } // end namespace mars

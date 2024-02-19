@@ -8,6 +8,8 @@
 
 #include <QTreeView>
 
+#include "FrameTreeNode.hpp" // NodeType
+
 
 namespace mars
 {
@@ -30,7 +32,7 @@ namespace mars
             void setModel(QAbstractItemModel* model);
 
         signals:
-            void signalSelectedItem(const QString& tmp);
+            void signalSelectedItem(const QString& frameId, NodeType nodeType);
 
         private slots:
             void emitSelectedItem();

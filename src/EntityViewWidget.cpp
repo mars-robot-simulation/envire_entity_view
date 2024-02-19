@@ -36,7 +36,7 @@ namespace mars
             // Expand root node
             frameTreeView_->setExpanded(frameTreeModel_->index(0,0,QModelIndex{}), true);
 
-            QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString)), this, SLOT(slotFrameTreeViewSelectionChanged(QString)));
+            QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString, NodeType)), this, SLOT(slotFrameTreeViewSelectionChanged(QString, NodeType)));
             QObject::connect(updateViewButton_, SIGNAL(clicked()), frameTreeModel_, SLOT(slotRebuildTree()));
 
             QSplitter* splitter = new QSplitter(parent);
@@ -49,9 +49,31 @@ namespace mars
             setLayout(layout);
         }
 
-        void EntityViewWidget::slotFrameTreeViewSelectionChanged(const QString& tmp)
+        void EntityViewWidget::slotFrameTreeViewSelectionChanged(const QString& frameId, NodeType nodeType)
         {
-            detailWidgetPlaceholder_->setText(tmp);
+            // tmp impl for debugging
+            QString text{frameId};
+            switch (nodeType)
+            {
+                case NodeType::kFrameNode:
+                    text += " (frame node)";
+                    break;
+                case NodeType::kTransformationNode:
+                    text += " (transformation node)";
+                    break;
+                case NodeType::kChildrenGroupNode:
+                    text += " (children group node)";
+                    break;
+                case NodeType::kDataItemGroupNode:
+                    text += " (data item group node)";
+                    break;
+                case NodeType::kDataItemNode:
+                    text += " (data item node)";
+                    break;
+                default:
+                    text += " (other node)";
+            }
+            detailWidgetPlaceholder_->setText(text);
         }
     } // end namespace entity_view
 } // end namespace mars

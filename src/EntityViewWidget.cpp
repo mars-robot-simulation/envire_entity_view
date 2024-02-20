@@ -28,30 +28,21 @@ namespace mars
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
-            frameTreeView_(new FrameTreeView{this}),
-            frameTreeModel_(new FrameTreeModel{envire::core::FrameId{"world"}, this}),
-            dataWidget_(new mars::config_map_gui::DataWidget{nullptr, this, true}),
-            updateViewButton_(new QPushButton{"Update view", this})
+            frameTreeWidget_(new FrameTreeWidget{this}),
+            dataWidget_(new mars::config_map_gui::DataWidget{nullptr, this, true})
         {
-            frameTreeView_->setHeaderHidden(true);
-            frameTreeView_->setModel(frameTreeModel_);
-            // Expand root node
-            frameTreeView_->setExpanded(frameTreeModel_->index(0,0,QModelIndex{}), true);
-
-            QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString, NodeType)), this, SLOT(slotFrameTreeViewSelectionChanged(QString, NodeType)));
-            QObject::connect(updateViewButton_, SIGNAL(clicked()), frameTreeModel_, SLOT(slotRebuildTree()));
+            QObject::connect(frameTreeWidget_, SIGNAL(signalSelectedItem(QString, NodeType)), this, SLOT(slotSelectedItem(QString, NodeType)));
 
             QSplitter* splitter = new QSplitter(this);
-            splitter->addWidget(frameTreeView_);
+            splitter->addWidget(frameTreeWidget_);
             splitter->addWidget(dataWidget_);
-
+            
             QVBoxLayout* layout = new QVBoxLayout(this);
             layout->addWidget(splitter);
-            layout->addWidget(updateViewButton_);
             setLayout(layout);
         }
 
-        void EntityViewWidget::slotFrameTreeViewSelectionChanged(const QString& frameId, NodeType nodeType)
+        void EntityViewWidget::slotSelectedItem(const QString& frameId, NodeType nodeType)
         {
             // tmp impl for debugging
             std::string text = frameId.toStdString();

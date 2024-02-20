@@ -55,6 +55,7 @@ include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/src )
 set(SOURCES_H
   src/EntityView.hpp
   src/EntityViewWidget.hpp
+  src/frametree/FrameTreeWidget.hpp
   src/frametree/FrameTreeModel.hpp
   src/frametree/FrameTreeView.hpp
   src/frametree/FrameTreeNode.hpp
@@ -64,6 +65,7 @@ set(SOURCES_H
 set(TARGET_SRC
   src/EntityView.cpp
   src/EntityViewWidget.cpp
+  src/frametree/FrameTreeWidget.cpp
   src/frametree/FrameTreeModel.cpp
   src/frametree/FrameTreeView.cpp
   src/frametree/FrameTreeNode.cpp
@@ -72,6 +74,7 @@ set(TARGET_SRC
 
 set(QT_MOC_HEADER
   src/EntityViewWidget.hpp
+  src/frametree/FrameTreeWidget.hpp
   src/frametree/FrameTreeModel.hpp
   src/frametree/FrameTreeView.hpp
 )

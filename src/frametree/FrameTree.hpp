@@ -1,5 +1,5 @@
 /**
- * \file FrameTreeNode.hpp
+ * \file FrameTree.hpp
  * \author Julian Liersch
  * \brief todo
  *

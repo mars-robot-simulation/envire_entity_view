@@ -11,12 +11,11 @@
 #include <mars/config_map_gui/DataWidget.h>
 #include <mars_interfaces/Logging.hpp>
 
+#include "frametree/FrameTreeWidget.hpp"
 #include "frametree/FrameTreeNode.hpp" // NodeType
-#include "frametree/FrameTreeModel.hpp"
-#include "frametree/FrameTreeView.hpp"
 
-// Update button as temporary solution to keep up to date with current envire graph
-#include <QPushButton>
+
+
 
 
 namespace mars
@@ -36,14 +35,11 @@ namespace mars
             EntityViewWidget(EntityViewWidget&&) = delete;
             void operator=(EntityViewWidget&&) = delete;
         private:
-            FrameTreeView* frameTreeView_;
-            FrameTreeModel* frameTreeModel_;
+            FrameTreeWidget* frameTreeWidget_;
             mars::config_map_gui::DataWidget* dataWidget_;
 
-            QPushButton* updateViewButton_;
-
         private slots:
-            void slotFrameTreeViewSelectionChanged(const QString& frameId, NodeType nodeType);
+            void slotSelectedItem(const QString& frameId, NodeType nodeType);
         };
     } // end namespace entity_view
 } // end namespace mars

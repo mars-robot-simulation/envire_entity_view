@@ -1,5 +1,5 @@
 /**
- * \file FrameTreeNode.cpp
+ * \file FrameTreeView.cpp
  * \author Julian Liersch
  *
  */

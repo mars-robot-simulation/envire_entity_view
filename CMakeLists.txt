@@ -34,6 +34,7 @@ pkg_check_modules(PKGCONFIG REQUIRED
     configmaps
     envire_core
     envire_base_types
+    config_map_gui
 )
 
 include_directories(${PKGCONFIG_INCLUDE_DIRS})

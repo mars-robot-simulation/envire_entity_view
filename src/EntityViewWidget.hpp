@@ -8,14 +8,12 @@
 
 #include <mars/main_gui/BaseWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
+#include <mars/config_map_gui/DataWidget.h>
 #include <mars_interfaces/Logging.hpp>
 
 #include "frametree/FrameTreeNode.hpp" // NodeType
 #include "frametree/FrameTreeModel.hpp"
 #include "frametree/FrameTreeView.hpp"
-
-// Label as placeholder for detail widget
-#include <QLabel>
 
 // Update button as temporary solution to keep up to date with current envire graph
 #include <QPushButton>
@@ -40,8 +38,8 @@ namespace mars
         private:
             FrameTreeView* frameTreeView_;
             FrameTreeModel* frameTreeModel_;
+            mars::config_map_gui::DataWidget* dataWidget_;
 
-            QLabel* detailWidgetPlaceholder_;
             QPushButton* updateViewButton_;
 
         private slots:

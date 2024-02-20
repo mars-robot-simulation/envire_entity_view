@@ -20,6 +20,7 @@
 // to be removed
 #include <QSplitter>
 #include <QVBoxLayout>
+#include <iostream>
 
 
 namespace mars
@@ -27,10 +28,10 @@ namespace mars
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
-            frameTreeView_(new FrameTreeView(this)),
-            frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, this)),
-            detailWidgetPlaceholder_(new QLabel(this)),
-            updateViewButton_(new QPushButton("Update view", this))
+            frameTreeView_(new FrameTreeView{this}),
+            frameTreeModel_(new FrameTreeModel{envire::core::FrameId{"world"}, this}),
+            dataWidget_(new mars::config_map_gui::DataWidget{nullptr, this, true}),
+            updateViewButton_(new QPushButton{"Update view", this})
         {
             frameTreeView_->setHeaderHidden(true);
             frameTreeView_->setModel(frameTreeModel_);
@@ -42,7 +43,7 @@ namespace mars
 
             QSplitter* splitter = new QSplitter(this);
             splitter->addWidget(frameTreeView_);
-            splitter->addWidget(detailWidgetPlaceholder_);
+            splitter->addWidget(dataWidget_);
 
             QVBoxLayout* layout = new QVBoxLayout(this);
             layout->addWidget(splitter);
@@ -53,7 +54,7 @@ namespace mars
         void EntityViewWidget::slotFrameTreeViewSelectionChanged(const QString& frameId, NodeType nodeType)
         {
             // tmp impl for debugging
-            QString text{frameId};
+            std::string text = frameId.toStdString();
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
@@ -74,7 +75,7 @@ namespace mars
                 default:
                     text += " (other node)";
             }
-            detailWidgetPlaceholder_->setText(text);
+            std::cout << "Item in view selected: " << text << std::endl;
         }
     } // end namespace entity_view
 } // end namespace mars

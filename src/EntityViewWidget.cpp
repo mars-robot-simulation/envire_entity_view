@@ -21,15 +21,16 @@
 #include <QSplitter>
 #include <QVBoxLayout>
 
+
 namespace mars
 {    namespace entity_view
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
-            frameTreeView_(new FrameTreeView(parent)),
-            frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, parent)),
-            detailWidgetPlaceholder_(new QLabel(parent)),
-            updateViewButton_(new QPushButton("Update view", parent))
+            frameTreeView_(new FrameTreeView(this)),
+            frameTreeModel_(new FrameTreeModel(envire::core::FrameId{"world"}, this)),
+            detailWidgetPlaceholder_(new QLabel(this)),
+            updateViewButton_(new QPushButton("Update view", this))
         {
             frameTreeView_->setHeaderHidden(true);
             frameTreeView_->setModel(frameTreeModel_);
@@ -39,11 +40,11 @@ namespace mars
             QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString, NodeType)), this, SLOT(slotFrameTreeViewSelectionChanged(QString, NodeType)));
             QObject::connect(updateViewButton_, SIGNAL(clicked()), frameTreeModel_, SLOT(slotRebuildTree()));
 
-            QSplitter* splitter = new QSplitter(parent);
+            QSplitter* splitter = new QSplitter(this);
             splitter->addWidget(frameTreeView_);
             splitter->addWidget(detailWidgetPlaceholder_);
 
-            QVBoxLayout* layout = new QVBoxLayout(parent);
+            QVBoxLayout* layout = new QVBoxLayout(this);
             layout->addWidget(splitter);
             layout->addWidget(updateViewButton_);
             setLayout(layout);
@@ -64,11 +65,11 @@ namespace mars
                 case NodeType::kChildrenGroupNode:
                     text += " (children group node)";
                     break;
-                case NodeType::kDataItemGroupNode:
-                    text += " (data item group node)";
+                case NodeType::kItemGroupNode:
+                    text += " (item group node)";
                     break;
-                case NodeType::kDataItemNode:
-                    text += " (data item node)";
+                case NodeType::kItemNode:
+                    text += " (item node)";
                     break;
                 default:
                     text += " (other node)";

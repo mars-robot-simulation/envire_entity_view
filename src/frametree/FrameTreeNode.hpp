@@ -21,8 +21,8 @@ namespace mars
             kFrameNode = 10,
             kTransformationNode = 20,
             kChildrenGroupNode = 30,
-            kDataItemGroupNode = 40,
-            kDataItemNode = 50
+            kItemGroupNode = 40,
+            kItemNode = 50
         };
 
         class FrameTreeNode
@@ -53,13 +53,16 @@ namespace mars
             NodeType getNodeType() const;
             bool isFrame() const;
         private:
+            void addFrameSubNodes(const envire::core::FrameId& frameId);
+            void addItemNodes();
+
             const NodeType nodeType_;
             const envire::core::FrameId frameId_;
             FrameTreeNode* parent_;
             FrameTreeNode* transformationNode_;
             // @childrenGroupNode: Used as parent for child frame nodes to add layes in tree view
             FrameTreeNode* childrenGroupNode_;
-            FrameTreeNode* dataItemGroupNode_;
+            FrameTreeNode* itemGroupNode_;
             QVector<FrameTreeNode*> children_;
         };
     } // end namespace entity_view

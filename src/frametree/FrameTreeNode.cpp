@@ -15,6 +15,7 @@
  */
 #include "FrameTreeNode.hpp"
 
+
 namespace mars
 {
     namespace entity_view
@@ -25,26 +26,18 @@ namespace mars
             parent_(nullptr),
             transformationNode_(nullptr),
             childrenGroupNode_(nullptr),
-            dataItemGroupNode_(nullptr)
+            itemGroupNode_(nullptr)
         {
             if (nodeType == NodeType::kFrameNode)
             {
-                transformationNode_ = new FrameTreeNode{frameId, NodeType::kTransformationNode};
-                appendChild(transformationNode_);
-
-                childrenGroupNode_ = new FrameTreeNode{frameId, NodeType::kChildrenGroupNode};
-                appendChild(childrenGroupNode_);
-
-                dataItemGroupNode_ = new FrameTreeNode{frameId, NodeType::kDataItemGroupNode};
-                appendChild(dataItemGroupNode_);
-
-                // TODO: Add data item nodes by type
+                addFrameSubNodes(frameId);
+                addItemNodes();
             }
         }
 
         FrameTreeNode::~FrameTreeNode()
         {
-            for(auto child: children_)
+            for(auto& child: children_)
             {
                 if(child)
                 {
@@ -125,8 +118,8 @@ namespace mars
                     name = std::string{"children"};
                     name += " (" + std::to_string(childrenCount()) + ")";
                     break;
-                case NodeType::kDataItemGroupNode:
-                    name = std::string{"data items"};
+                case NodeType::kItemGroupNode:
+                    name = std::string{"items"};
                     name += " (" + std::to_string(childrenCount()) + ")";
                     break;
                 default:
@@ -151,5 +144,21 @@ namespace mars
             return getNodeType() == NodeType::kFrameNode;
         }
 
+        void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId)
+        {
+            transformationNode_ = new FrameTreeNode{frameId, NodeType::kTransformationNode};
+            appendChild(transformationNode_);
+
+            itemGroupNode_ = new FrameTreeNode{frameId, NodeType::kItemGroupNode};
+            appendChild(itemGroupNode_);
+
+            childrenGroupNode_ = new FrameTreeNode{frameId, NodeType::kChildrenGroupNode};
+            appendChild(childrenGroupNode_);
+        }
+
+        void FrameTreeNode::addItemNodes()
+        {
+            // TODO
+        }
     } // end namespace entity_view
 } // end namespace mars

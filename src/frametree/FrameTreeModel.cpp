@@ -18,6 +18,7 @@
 #include <QString>
 #include <QFont>
 
+
 namespace mars
 {
     namespace entity_view
@@ -61,7 +62,6 @@ namespace mars
                 }
                 return font;
             }
-
 
             return QVariant{};
         }

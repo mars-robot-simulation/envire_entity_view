@@ -11,8 +11,6 @@
 
 #include <envire_core/items/ItemBase.hpp>
 #include <envire_core/graph/GraphTypes.hpp>
-#include <envire_core/graph/EnvireGraph.hpp>
-#include <mars_interfaces/sim/ControlCenter.h>
 
 #include "FrameTree.hpp"
 
@@ -21,8 +19,6 @@ namespace mars
 {
     namespace entity_view
     {
-        using vertex_descriptor = envire::core::EnvireGraph::vertex_descriptor;
-
         class FrameTreeModel : public QAbstractItemModel
         {
             Q_OBJECT
@@ -44,9 +40,6 @@ namespace mars
             int columnCount(const QModelIndex& parent) const;
             QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
         private:
-            void setupModelFromGraph();
-
-            std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             FrameTree* frameTree_;
 
         public slots:

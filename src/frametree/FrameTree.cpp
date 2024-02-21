@@ -21,9 +21,13 @@ namespace mars
     namespace entity_view
     {
         FrameTree::FrameTree(const envire::core::FrameId& rootFrameId) :
+            envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
             root_(new FrameTreeNode{rootFrameId, NodeType::kFrameNode})
         {
             nodeLookup_[rootFrameId] = root_;
+            // traverse graph
+            auto envireRoot = envireGraph_->vertex(getRootFrameId());
+            envireGraph_->breadthFirstSearch(envireRoot, boost::visitor(FrameTreeBuilder(*this)));
         }
 
         FrameTree::~FrameTree()
@@ -49,7 +53,9 @@ namespace mars
             return nodeLookup_.size();
         }
 
-        void FrameTree::addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId)
+        void FrameTree::addEdge(
+            const envire::core::FrameId& parentFrameId, 
+            const envire::core::FrameId& childFrameId)
         {
             FrameTreeNode* const parent = nodeLookup_.at(parentFrameId);
             FrameTreeNode* const childNode = new FrameTreeNode{childFrameId, NodeType::kFrameNode};

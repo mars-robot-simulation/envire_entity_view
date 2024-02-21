@@ -25,11 +25,8 @@ namespace mars
     {
         FrameTreeModel::FrameTreeModel(const envire::core::FrameId& rootFrameId, QObject* parent) :
             QAbstractItemModel(parent),
-            envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
-            frameTree_(new FrameTree(rootFrameId))
-        {
-            setupModelFromGraph();
-        }
+            frameTree_(new FrameTree{rootFrameId})
+        {}
 
         FrameTreeModel::~FrameTreeModel() 
         {
@@ -140,14 +137,6 @@ namespace mars
             return QVariant{};
         }
 
-        // --- other methods ---
-        void FrameTreeModel::setupModelFromGraph()
-        {
-            // traverse graph
-            auto root = envireGraph_->vertex(frameTree_->getRootFrameId());
-            envireGraph_->breadthFirstSearch(root, boost::visitor(FrameTreeBuilder(*frameTree_)));
-        }
-
         // --- slots ---
         void FrameTreeModel::slotRebuildTree()
         {
@@ -157,8 +146,7 @@ namespace mars
             // to nodes which will be removed won't be used anymore.
             beginResetModel();
             delete frameTree_;
-            frameTree_ = new FrameTree(rootFrameId);
-            setupModelFromGraph();
+            frameTree_ = new FrameTree{rootFrameId};
             endResetModel();
 
             emit dataChanged(QModelIndex{}, QModelIndex{});

@@ -7,6 +7,8 @@
 #pragma once
 
 #include <iostream>
+#include <envire_core/graph/EnvireGraph.hpp>
+#include <mars_interfaces/sim/ControlCenter.h>
 #include <boost/graph/breadth_first_search.hpp>
 
 #include <envire_core/items/ItemBase.hpp> // FrameId
@@ -39,6 +41,7 @@ namespace mars
             // --- tree structuring ---
             void addEdge(const envire::core::FrameId& parentFrameId, const envire::core::FrameId& childFrameId);
         private:
+            std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             FrameTreeNode* root_;
             std::unordered_map<envire::core::FrameId, FrameTreeNode*> nodeLookup_;
         };
@@ -51,10 +54,11 @@ namespace mars
             template <typename Edge, typename Graph>
             void tree_edge(Edge e, const Graph& g)
             {
-                const auto& source = boost::source(e, g);
-                const auto& target = boost::target(e, g);
-                outTree_.addEdge(boost::get(&envire::core::Frame::id, g, source), 
-                    boost::get(&envire::core::Frame::id, g, target));
+                const auto& sourceFrame = boost::source(e, g);
+                const auto& targetFrame = boost::target(e, g);
+                const envire::core::FrameId& sourceFrameId = boost::get(&envire::core::Frame::id, g, sourceFrame);
+                const envire::core::FrameId& targetFrameId = boost::get(&envire::core::Frame::id, g, targetFrame);
+                outTree_.addEdge(sourceFrameId, targetFrameId);
             }
 
         private:

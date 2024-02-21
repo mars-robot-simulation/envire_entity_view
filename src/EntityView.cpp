@@ -74,7 +74,8 @@ namespace mars
 
         void EntityView::setupGUI()
         {
-            mainGui_->addGenericMenuAction("Edit/Entity Viewer", 0, this);
+            mainGui_->addGenericMenuAction("../Edit/", 0, NULL, 0, "", 0, -1);
+            mainGui_->addGenericMenuAction("../Edit/Entity Viewer", 0, this);
         }
 
     } // end namespace entity_view

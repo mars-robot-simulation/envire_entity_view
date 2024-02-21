@@ -22,10 +22,11 @@ namespace mars
     {
         FrameTree::FrameTree(const envire::core::FrameId& rootFrameId) :
             envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
-            root_(new FrameTreeNode{rootFrameId, NodeType::kFrameNode})
+            root_(new FrameTreeNode{rootFrameId, *envireGraph_, NodeType::kFrameNode})
         {
             nodeLookup_[rootFrameId] = root_;
-            // traverse graph
+
+            // build from enviregraph
             auto envireRoot = envireGraph_->vertex(getRootFrameId());
             envireGraph_->breadthFirstSearch(envireRoot, boost::visitor(FrameTreeBuilder(*this)));
         }
@@ -58,7 +59,7 @@ namespace mars
             const envire::core::FrameId& childFrameId)
         {
             FrameTreeNode* const parent = nodeLookup_.at(parentFrameId);
-            FrameTreeNode* const childNode = new FrameTreeNode{childFrameId, NodeType::kFrameNode};
+            FrameTreeNode* const childNode = new FrameTreeNode{childFrameId, *envireGraph_, NodeType::kFrameNode};
             parent->appendChild(childNode);
             nodeLookup_[childFrameId] = childNode;
         }

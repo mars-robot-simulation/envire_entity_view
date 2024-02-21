@@ -20,7 +20,10 @@ namespace mars
 {
     namespace entity_view
     {
-        FrameTreeNode::FrameTreeNode(const envire::core::FrameId& frameId, NodeType nodeType) :
+        FrameTreeNode::FrameTreeNode(
+                const envire::core::FrameId& frameId, 
+                const envire::core::EnvireGraph& envireGraph, 
+                NodeType nodeType) :
             nodeType_(nodeType),
             frameId_(frameId),
             parent_(nullptr),
@@ -30,8 +33,8 @@ namespace mars
         {
             if (nodeType == NodeType::kFrameNode)
             {
-                addFrameSubNodes(frameId);
-                addItemNodes();
+                addFrameSubNodes(frameId, envireGraph);
+                addItemNodes(envireGraph);
             }
         }
 
@@ -144,21 +147,34 @@ namespace mars
             return getNodeType() == NodeType::kFrameNode;
         }
 
-        void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId)
+        void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph)
         {
-            transformationNode_ = new FrameTreeNode{frameId, NodeType::kTransformationNode};
+            transformationNode_ = new FrameTreeNode{frameId, envireGraph, NodeType::kTransformationNode};
             appendChild(transformationNode_);
 
-            itemGroupNode_ = new FrameTreeNode{frameId, NodeType::kItemGroupNode};
+            itemGroupNode_ = new FrameTreeNode{frameId, envireGraph, NodeType::kItemGroupNode};
             appendChild(itemGroupNode_);
 
-            childrenGroupNode_ = new FrameTreeNode{frameId, NodeType::kChildrenGroupNode};
+            childrenGroupNode_ = new FrameTreeNode{frameId, envireGraph, NodeType::kChildrenGroupNode};
             appendChild(childrenGroupNode_);
         }
 
-        void FrameTreeNode::addItemNodes()
+        void FrameTreeNode::addItemNodes(const envire::core::EnvireGraph& envireGraph)
         {
-            // TODO
+            const std::vector<std::type_index>& itemTypes = envireGraph.getItemTypes(frameId_);
+            for (const auto& itemType : itemTypes)
+            {
+                // TODO: Add node for type
+
+                const envire::core::Frame::ItemList& items = envireGraph.getItems(frameId_, itemType);
+                for (const auto& item : items)
+                {
+                    // TODO: add node for item as child of type node
+
+                    // dummy impl
+                    std::cout << item->getIDString() << std::endl;
+                }
+            }
         }
     } // end namespace entity_view
 } // end namespace mars

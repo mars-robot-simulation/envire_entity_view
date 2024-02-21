@@ -9,7 +9,9 @@
 #include <QVector>
 #include <QString>
 
+#include <envire_core/graph/EnvireGraph.hpp>
 #include <envire_core/items/ItemBase.hpp>
+#include <envire_core/items/Frame.hpp>
 
 
 namespace mars
@@ -28,7 +30,10 @@ namespace mars
         class FrameTreeNode
         {
         public:
-            FrameTreeNode(const envire::core::FrameId& frameId, NodeType nodeType);
+            FrameTreeNode(
+                const envire::core::FrameId& frameId, 
+                const envire::core::EnvireGraph& envireGraph,
+                NodeType nodeType);
             ~FrameTreeNode();
 
             // --- rule of five ---
@@ -53,8 +58,8 @@ namespace mars
             NodeType getNodeType() const;
             bool isFrame() const;
         private:
-            void addFrameSubNodes(const envire::core::FrameId& frameId);
-            void addItemNodes();
+            void addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph);
+            void addItemNodes(const envire::core::EnvireGraph& envireGraph);
 
             const NodeType nodeType_;
             const envire::core::FrameId frameId_;

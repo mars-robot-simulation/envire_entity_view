@@ -15,6 +15,8 @@
  */
 #include "FrameTreeNode.hpp"
 
+#include <iostream>
+
 
 namespace mars
 {
@@ -23,18 +25,33 @@ namespace mars
         FrameTreeNode::FrameTreeNode(
                 const envire::core::FrameId& frameId, 
                 const envire::core::EnvireGraph& envireGraph, 
-                NodeType nodeType) :
+                NodeType nodeType,
+                boost::optional<std::type_index> itemType,
+                boost::optional<boost::uuids::uuid> itemUuid) :
             nodeType_(nodeType),
             frameId_(frameId),
             parent_(nullptr),
             transformationNode_(nullptr),
             childrenGroupNode_(nullptr),
-            itemGroupNode_(nullptr)
+            itemGroupNode_(nullptr),
+            itemType_(itemType),
+            itemUuid_(itemUuid)
         {
-            if (nodeType == NodeType::kFrameNode)
+            switch (nodeType)
             {
+            case NodeType::kFrameNode:
                 addFrameSubNodes(frameId, envireGraph);
                 addItemNodes(envireGraph);
+                break;
+            case NodeType::kItemTypeGroupNode:
+                assert(itemType_.has_value());
+                break;
+            case NodeType::kItemNode:
+                assert(itemType_.has_value());
+                assert(itemUuid_.has_value());
+                break;
+            default:
+                break;
             }
         }
 
@@ -125,6 +142,22 @@ namespace mars
                     name = std::string{"items"};
                     name += " (" + std::to_string(childrenCount()) + ")";
                     break;
+                case NodeType::kItemTypeGroupNode:
+                    try 
+                    {
+                        name = kItemTypeNames.at(*itemType_);
+                    }
+                    catch(...)
+                    {
+                        // TODO: Add log warning for missing type name
+                        name = std::string(itemType_->name()).substr(21);
+                    }
+                    name += " (" + std::to_string(childrenCount()) + ")";
+                    break;
+                case NodeType::kItemNode:
+                    // TODO: Prettier name
+                    name = boost::uuids::to_string(*itemUuid_);
+                    break;
                 default:
                     throw std::logic_error("Not implemented yet");
             }
@@ -164,15 +197,17 @@ namespace mars
             const std::vector<std::type_index>& itemTypes = envireGraph.getItemTypes(frameId_);
             for (const auto& itemType : itemTypes)
             {
-                // TODO: Add node for type
+                // Add group node for type
+                FrameTreeNode* itemTypeGroupNode = 
+                    new FrameTreeNode{frameId_, envireGraph, NodeType::kItemTypeGroupNode, itemType};
+                itemGroupNode_->appendChild(itemTypeGroupNode);
 
+                // Add items for current type as children of new item type group node
                 const envire::core::Frame::ItemList& items = envireGraph.getItems(frameId_, itemType);
                 for (const auto& item : items)
                 {
-                    // TODO: add node for item as child of type node
-
-                    // dummy impl
-                    std::cout << item->getIDString() << std::endl;
+                    itemTypeGroupNode->appendChild(
+                        new FrameTreeNode{frameId_, envireGraph, NodeType::kItemNode, itemType, item->getID()});
                 }
             }
         }

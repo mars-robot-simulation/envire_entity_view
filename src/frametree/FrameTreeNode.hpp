@@ -24,7 +24,14 @@ namespace mars
             kTransformationNode = 20,
             kChildrenGroupNode = 30,
             kItemGroupNode = 40,
+            kItemTypeGroupNode = 45,
             kItemNode = 50
+        };
+
+        // TODO: Fill list if needed.
+        static std::unordered_map<std::type_index, std::string> const kItemTypeNames = 
+        {
+            {std::type_index(typeid(int)), "test"}
         };
 
         class FrameTreeNode
@@ -33,7 +40,9 @@ namespace mars
             FrameTreeNode(
                 const envire::core::FrameId& frameId, 
                 const envire::core::EnvireGraph& envireGraph,
-                NodeType nodeType);
+                NodeType nodeType,
+                boost::optional<std::type_index> itemType = boost::none,
+                boost::optional<boost::uuids::uuid> itemUuid = boost::none);
             ~FrameTreeNode();
 
             // --- rule of five ---
@@ -69,6 +78,10 @@ namespace mars
             FrameTreeNode* childrenGroupNode_;
             FrameTreeNode* itemGroupNode_;
             QVector<FrameTreeNode*> children_;
+
+            // kItemNode details
+            boost::optional<std::type_index> itemType_;
+            boost::optional<boost::uuids::uuid> itemUuid_;
         };
     } // end namespace entity_view
 } // end namespace mars

@@ -32,7 +32,7 @@ namespace mars
             void setModel(QAbstractItemModel* model);
 
         signals:
-            void signalSelectedItem(const QString& frameId, NodeType nodeType);
+            void signalSelectedItem(const QString& frameId, const QString& parentFrameId, NodeType nodeType);
 
         private slots:
             void emitSelectedItem();

@@ -64,6 +64,7 @@ namespace mars
             // --- data ---
             const QString displayName() const;
             const envire::core::FrameId& getFrameId() const;
+            boost::optional<const envire::core::FrameId&> getParentFrameId() const;
             NodeType getNodeType() const;
             bool isFrame() const;
         private:

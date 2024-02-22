@@ -38,9 +38,12 @@ namespace mars
         {
             QModelIndex currentIndex = selectionModel()->currentIndex();
             FrameTreeNode* selectedNode = static_cast<FrameTreeNode*>(currentIndex.internalPointer());
-            const QString& frameId = QString::fromStdString(static_cast<std::string>(selectedNode->getFrameId()));
+
+            const QString frameId = QString::fromStdString(static_cast<std::string>(selectedNode->getFrameId()));
+            boost::optional<const envire::core::FrameId&> parentNodeFrameId = selectedNode->getParentFrameId();
+            const QString parentFrameId = parentNodeFrameId.has_value() ? QString::fromStdString(static_cast<std::string>(*parentNodeFrameId)) : QString{frameId};
             NodeType nodeType = selectedNode->getNodeType();
-            emit signalSelectedItem(frameId, nodeType);
+            emit signalSelectedItem(frameId, parentFrameId, nodeType);
         }
     } // end namespace entity_view
 } // end namespace mars

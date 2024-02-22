@@ -115,6 +115,7 @@ namespace mars
 
         bool FrameTreeNode::isRoot() const
         {
+            // TODO: This only works after this is appended to another node! Not alreaddy on construction!
             return parent_ == nullptr;
         }
 
@@ -168,6 +169,25 @@ namespace mars
         const envire::core::FrameId& FrameTreeNode::getFrameId() const
         {
             return frameId_;
+        }
+
+        boost::optional<const envire::core::FrameId&> FrameTreeNode::getParentFrameId() const
+        {
+            // Find frame node
+            FrameTreeNode* current = const_cast<FrameTreeNode*>(this);
+            while(current->getNodeType() != NodeType::kFrameNode)
+            {
+                current = current->parent();
+            }
+
+            // Frame Node is root? No parent!
+            if (current->isRoot())
+            {
+                return boost::none;
+            }
+
+            // Structure nodes of frame will have frame id set to parent frame node. TODO: Unit test this!
+            return current->parent()->getFrameId();
         }
 
         NodeType FrameTreeNode::getNodeType() const

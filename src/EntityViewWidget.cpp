@@ -22,16 +22,17 @@
 #include <QVBoxLayout>
 #include <iostream>
 
-
 namespace mars
 {    namespace entity_view
     {
         EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
             mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
+            envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
             frameTreeWidget_(new FrameTreeWidget{this}),
             dataWidget_(new mars::config_map_gui::DataWidget{nullptr, this, true})
         {
-            QObject::connect(frameTreeWidget_, SIGNAL(signalSelectedItem(QString, NodeType)), this, SLOT(slotSelectedItem(QString, NodeType)));
+            dataWidget_->setDisabled(true);
+            QObject::connect(frameTreeWidget_, SIGNAL(signalSelectedItem(QString, QString, NodeType)), this, SLOT(slotSelectedItem(QString, QString, NodeType)));
 
             QSplitter* splitter = new QSplitter(this);
             splitter->addWidget(frameTreeWidget_);
@@ -42,8 +43,9 @@ namespace mars
             setLayout(layout);
         }
 
-        void EntityViewWidget::slotSelectedItem(const QString& frameId, NodeType nodeType)
+        void EntityViewWidget::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)
         {
+            dataWidget_->setDisabled(true);
             // tmp impl for debugging
             std::string text = frameId.toStdString();
             switch (nodeType)
@@ -52,13 +54,24 @@ namespace mars
                     text += " (frame node)";
                     break;
                 case NodeType::kTransformationNode:
-                    text += " (transformation node)";
+                    {
+                        dataWidget_->setEnabled(true);
+                        const envire::core::Transform& transformation = 
+                            envireGraph_->getTransform(
+                                envire::core::FrameId{frameId.toStdString()}, 
+                                envire::core::FrameId{parentFrameId.toStdString()});
+                        std::cout << "Transform: " << transformation.toString() << std::endl;
+                        text += " (transformation node)";
+                    }
                     break;
                 case NodeType::kChildrenGroupNode:
                     text += " (children group node)";
                     break;
                 case NodeType::kItemGroupNode:
                     text += " (item group node)";
+                    break;
+                case NodeType::kItemTypeGroupNode:
+                    text += " (item type group node)";
                     break;
                 case NodeType::kItemNode:
                     text += " (item node)";

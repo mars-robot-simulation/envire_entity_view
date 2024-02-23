@@ -6,20 +6,14 @@
  */
 #pragma once
 
-#include <envire_core/items/Transform.hpp>
-#include <envire_core/graph/EnvireGraph.hpp>
-#include <mars_interfaces/sim/ControlCenter.h>
 
 #include <mars/main_gui/BaseWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
-#include <mars/config_map_gui/DataWidget.h>
 #include <mars_interfaces/Logging.hpp>
 
 #include "frametree/FrameTreeWidget.hpp"
 #include "frametree/FrameTreeNode.hpp" // NodeType
-
-
-
+#include "datawidget/DataWidgetWrapper.hpp"
 
 
 namespace mars
@@ -41,9 +35,9 @@ namespace mars
         private:
             std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             FrameTreeWidget* frameTreeWidget_;
-            mars::config_map_gui::DataWidget* dataWidget_;
+            DataWidgetWrapper* dataWidgetWrapper_;
 
-        private slots:
+        public slots:
             void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType);
         };
     } // end namespace entity_view

@@ -60,6 +60,7 @@ set(SOURCES_H
   src/frametree/FrameTreeView.hpp
   src/frametree/FrameTreeNode.hpp
   src/frametree/FrameTree.hpp
+  src/datawidget/DataWidgetWrapper.hpp
 )
 
 set(TARGET_SRC
@@ -70,6 +71,7 @@ set(TARGET_SRC
   src/frametree/FrameTreeView.cpp
   src/frametree/FrameTreeNode.cpp
   src/frametree/FrameTree.cpp
+  src/datawidget/DataWidgetWrapper.cpp
 )
 
 set(QT_MOC_HEADER
@@ -77,6 +79,7 @@ set(QT_MOC_HEADER
   src/frametree/FrameTreeWidget.hpp
   src/frametree/FrameTreeModel.hpp
   src/frametree/FrameTreeView.hpp
+  src/datawidget/DataWidgetWrapper.hpp
 )
 
 if (${USE_QT5})

@@ -32,6 +32,31 @@ namespace mars
             setLayout(layout);
         }
 
+        void DataWidgetWrapper::setupForTransform(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId)
+        {
+            const std::string propertyTableName{childFrameId};
+            dataWidget_->setEnabled(true);
+            dataWidget_->setEditPattern(std::vector<std::string>{
+                "../" + propertyTableName + "/translation/*",
+                "../" + propertyTableName + "/orientation/*"
+            });
+
+            // setup config map
+            configmaps::ConfigMap map;
+            const envire::core::Transform& transformation = envireGraph_->getTransform(parentFrameId, childFrameId);
+            //  translation
+            configmaps::ConfigItem positionConfigItem;
+            mars::utils::Vector positionVector = static_cast<mars::utils::Vector>(transformation.transform.translation);
+            mars::utils::vectorToConfigItem(&positionConfigItem, &positionVector);
+            map["translation"] = positionConfigItem;
+            //  orientation
+            configmaps::ConfigItem orientationConfigItem;
+            mars::utils::Quaternion orientationTensor = static_cast<mars::utils::Quaternion>(transformation.transform.orientation);
+            mars::utils::quaternionToConfigItem(&orientationConfigItem, &orientationTensor);
+            map["orientation"] = orientationConfigItem;
+            dataWidget_->setConfigMap(propertyTableName, map);
+        }
+
         void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)
         {
             dataWidget_->setDisabled(true);
@@ -43,15 +68,8 @@ namespace mars
                     text += " (frame node)";
                     break;
                 case NodeType::kTransformationNode:
-                    {
-                        dataWidget_->setEnabled(true);
-                        const envire::core::Transform& transformation = 
-                            envireGraph_->getTransform(
-                                envire::core::FrameId{frameId.toStdString()}, 
-                                envire::core::FrameId{parentFrameId.toStdString()});
-                        std::cout << "Transform: " << transformation.toString() << std::endl;
-                        text += " (transformation node)";
-                    }
+                    setupForTransform(envire::core::FrameId{frameId.toStdString()}, envire::core::FrameId{parentFrameId.toStdString()});
+                    text += " (transformation node)";
                     break;
                 case NodeType::kChildrenGroupNode:
                     text += " (children group node)";

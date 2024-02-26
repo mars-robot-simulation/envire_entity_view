@@ -24,26 +24,37 @@ namespace mars
         DataWidgetWrapper::DataWidgetWrapper(QWidget* parent) :
             QWidget(parent),
             envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
-            dataWidget_(new mars::config_map_gui::DataWidget{this, nullptr, true})
+            dataWidget_(new mars::config_map_gui::DataWidget{this, nullptr, true}),
+            currentNodeType_(boost::none),
+            currentNodeName_(boost::none)
         {
+            QObject::connect(dataWidget_, SIGNAL(valueChanged(std::string, std::string)), this, SLOT(slotValueChanged(std::string, std::string)));
             dataWidget_->setDisabled(true);
             QVBoxLayout* layout = new QVBoxLayout{this};
             layout->addWidget(dataWidget_);
             setLayout(layout);
         }
 
-        void DataWidgetWrapper::setupForTransform(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId)
+        void DataWidgetWrapper::setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId)
         {
-            const std::string propertyTableName{childFrameId};
+            // root frame
+            if (childFrameId == parentFrameId)
+            {
+                return;
+            }
+
             dataWidget_->setEnabled(true);
             dataWidget_->setEditPattern(std::vector<std::string>{
-                "../" + propertyTableName + "/translation/*",
-                "../" + propertyTableName + "/rotation/*"
+                "../" + *currentNodeName_ + "/translation/*",
+                "../" + *currentNodeName_ + "/rotation/*"
             });
 
             // setup config map
             configmaps::ConfigMap map;
             const envire::core::Transform& transformation = envireGraph_->getTransform(parentFrameId, childFrameId);
+            //  frameIds
+            map["frameID"] = static_cast<std::string>(childFrameId);
+            map["parent frameID"] = static_cast<std::string>(parentFrameId);
             //  translation
             configmaps::ConfigItem positionConfigItem;
             mars::utils::Vector positionVector = static_cast<mars::utils::Vector>(transformation.transform.translation);
@@ -62,36 +73,99 @@ namespace mars
             eulerConfigItem["gamma"] = eulerRotation.gamma; 
             map["rotation"].appendMap(eulerConfigItem);
 
-            dataWidget_->setConfigMap(propertyTableName, map);
+            dataWidget_->setConfigMap(*currentNodeName_, map);
+        }
+
+        void DataWidgetWrapper::updateForFrame(const std::string& name, const std::string& value)
+        {
+            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+
+            // Handle Rotation conversion
+            if(mars::utils::matchPattern("*rotation/", name))
+            {
+                if (mars::utils::matchPattern("*rotation/alpha", name) || 
+                    mars::utils::matchPattern("*rotation/beta", name) ||
+                    mars::utils::matchPattern("*rotation/gamma", name))
+                {
+                    // update quaternion from euler
+                    mars::utils::sRotation eulerRotation;
+                    eulerRotation.alpha = configMap["rotation"]["alpha"];
+                    eulerRotation.beta = configMap["rotation"]["beta"];
+                    eulerRotation.gamma = configMap["rotation"]["gamma"];
+                    mars::utils::Quaternion quaternion = mars::utils::eulerToQuaternion(eulerRotation);
+                    configmaps::ConfigItem quaternionConfigItem;
+                    mars::utils::quaternionToConfigItem(&quaternionConfigItem, &quaternion);
+                    configMap["rotation"].updateMap(quaternionConfigItem);
+                }
+                else
+                {
+                    // update euler from quaternion
+                    mars::utils::Quaternion quaternion;
+                    quaternion.x() = configMap["rotation"]["x"];
+                    quaternion.y() = configMap["rotation"]["y"];
+                    quaternion.z() = configMap["rotation"]["z"];
+                    quaternion.w() = configMap["rotation"]["w"];
+                    mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(quaternion);
+                    configmaps::ConfigItem eulerConfigItem;
+                    eulerConfigItem["alpha"] = eulerRotation.alpha;
+                    eulerConfigItem["beta"] = eulerRotation.beta;
+                    eulerConfigItem["gamma"] = eulerRotation.gamma; 
+                    configMap["rotation"].updateMap(eulerConfigItem);
+                }
+                dataWidget_->updateConfigMap(*currentNodeName_, configMap);
+            }
+
+            //envireGraph_->updateTransform()
         }
 
         void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)
         {
+            currentNodeType_ = nodeType;
+            currentNodeName_ = frameId.toStdString();
             dataWidget_->setDisabled(true);
-            // tmp impl for debugging
-            std::string text = frameId.toStdString();
+            
+            std::string debugText = *currentNodeName_;
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
-                    setupForTransform(envire::core::FrameId{frameId.toStdString()}, envire::core::FrameId{parentFrameId.toStdString()});
-                    text += " (frame node)";
+                    setupForFrame(envire::core::FrameId{*currentNodeName_}, envire::core::FrameId{parentFrameId.toStdString()});
+                    debugText += " (frame node)";
                     break;
                 case NodeType::kChildrenGroupNode:
-                    text += " (children group node)";
+                    debugText += " (children group node)";
                     break;
                 case NodeType::kItemGroupNode:
-                    text += " (item group node)";
+                    debugText += " (item group node)";
                     break;
                 case NodeType::kItemTypeGroupNode:
-                    text += " (item type group node)";
+                    debugText += " (item type group node)";
                     break;
                 case NodeType::kItemNode:
-                    text += " (item node)";
+                    debugText += " (item node)";
                     break;
                 default:
-                    text += " (other node)";
+                    debugText += " (other node)";
             }
-            std::cout << "Item in view selected: " << text << std::endl;
+            std::cout << "Item in view selected: " << debugText << std::endl;
+        }
+
+        void DataWidgetWrapper::slotValueChanged(std::string name, std::string value)
+        {
+            if (!currentNodeType_.has_value())
+            {
+                throw std::logic_error("slotValueChanged called with no node selected.");
+            }
+            std::cout << "slotValueChanged called; name: " << name << ", value: " << value << std::endl;
+            
+            switch(*currentNodeType_)
+            {
+                case NodeType::kFrameNode:
+                    updateForFrame(name, value);
+                    break;
+                default:
+                    throw std::logic_error("value changed not implemented for node type " + static_cast<int>(*currentNodeType_));
+            }
+            
         }
     } // end namespace entity_view
 } // end namespace mars

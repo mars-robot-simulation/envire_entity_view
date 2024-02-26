@@ -18,6 +18,7 @@
 #include <envire_core/items/Transform.hpp>
 
 #include <mars/utils/mathUtils.h>
+#include <mars/utils/misc.h>
 
 #include "frametree/FrameTreeNode.hpp" // NodeType
 
@@ -39,12 +40,17 @@ namespace mars
             DataWidgetWrapper(DataWidgetWrapper&&) = delete;
             void operator=(DataWidgetWrapper&&) = delete;
         private:
-            void setupForTransform(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
+            void setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
+            void updateForFrame(const std::string& name, const std::string& value);
 
             std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             mars::config_map_gui::DataWidget* dataWidget_;
+            boost::optional<NodeType> currentNodeType_;
+            boost::optional<std::string> currentNodeName_;
         private slots:
             void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType);
+            // @slotValueChanged: Will be triggered when DataWidget::valueChanged(std::string, std::string) is emitted
+            void slotValueChanged(std::string name, std::string value);
         };
     } // end namespace entity_view
 } // end namespace mars

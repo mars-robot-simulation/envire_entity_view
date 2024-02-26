@@ -38,7 +38,7 @@ namespace mars
             dataWidget_->setEnabled(true);
             dataWidget_->setEditPattern(std::vector<std::string>{
                 "../" + propertyTableName + "/translation/*",
-                "../" + propertyTableName + "/orientation/*"
+                "../" + propertyTableName + "/rotation/*"
             });
 
             // setup config map
@@ -49,11 +49,19 @@ namespace mars
             mars::utils::Vector positionVector = static_cast<mars::utils::Vector>(transformation.transform.translation);
             mars::utils::vectorToConfigItem(&positionConfigItem, &positionVector);
             map["translation"] = positionConfigItem;
-            //  orientation
-            configmaps::ConfigItem orientationConfigItem;
-            mars::utils::Quaternion orientationTensor = static_cast<mars::utils::Quaternion>(transformation.transform.orientation);
-            mars::utils::quaternionToConfigItem(&orientationConfigItem, &orientationTensor);
-            map["orientation"] = orientationConfigItem;
+            //  rotation quaternion
+            configmaps::ConfigItem rotationConfigItem;
+            mars::utils::Quaternion rotationTensor = static_cast<mars::utils::Quaternion>(transformation.transform.orientation);
+            mars::utils::quaternionToConfigItem(&rotationConfigItem, &rotationTensor);
+            map["rotation"] = rotationConfigItem;
+            //  rotation euler
+            configmaps::ConfigItem eulerConfigItem;
+            mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(rotationTensor);
+            eulerConfigItem["alpha"] = eulerRotation.alpha;
+            eulerConfigItem["beta"] = eulerRotation.beta;
+            eulerConfigItem["gamma"] = eulerRotation.gamma; 
+            map["rotation"].appendMap(eulerConfigItem);
+
             dataWidget_->setConfigMap(propertyTableName, map);
         }
 

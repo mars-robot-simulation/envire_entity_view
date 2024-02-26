@@ -31,7 +31,6 @@ namespace mars
             nodeType_(nodeType),
             frameId_(frameId),
             parent_(nullptr),
-            transformationNode_(nullptr),
             childrenGroupNode_(nullptr),
             itemGroupNode_(nullptr),
             itemType_(itemType),
@@ -132,9 +131,6 @@ namespace mars
                 case NodeType::kFrameNode:
                     name = std::string{getFrameId()};
                     break;
-                case NodeType::kTransformationNode:
-                    name = std::string{"transformation"};
-                    break;
                 case NodeType::kChildrenGroupNode:
                     name = std::string{"children"};
                     name += " (" + std::to_string(childrenCount()) + ")";
@@ -202,9 +198,6 @@ namespace mars
 
         void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph)
         {
-            transformationNode_ = new FrameTreeNode{frameId, envireGraph, NodeType::kTransformationNode};
-            appendChild(transformationNode_);
-
             itemGroupNode_ = new FrameTreeNode{frameId, envireGraph, NodeType::kItemGroupNode};
             appendChild(itemGroupNode_);
 

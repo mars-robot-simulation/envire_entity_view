@@ -65,11 +65,8 @@ namespace mars
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
-                    text += " (frame node)";
-                    break;
-                case NodeType::kTransformationNode:
                     setupForTransform(envire::core::FrameId{frameId.toStdString()}, envire::core::FrameId{parentFrameId.toStdString()});
-                    text += " (transformation node)";
+                    text += " (frame node)";
                     break;
                 case NodeType::kChildrenGroupNode:
                     text += " (children group node)";

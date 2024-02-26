@@ -21,7 +21,6 @@ namespace mars
         enum class NodeType 
         {
             kFrameNode = 10,
-            kTransformationNode = 20,
             kChildrenGroupNode = 30,
             kItemGroupNode = 40,
             kItemTypeGroupNode = 45,
@@ -74,7 +73,6 @@ namespace mars
             const NodeType nodeType_;
             const envire::core::FrameId frameId_;
             FrameTreeNode* parent_;
-            FrameTreeNode* transformationNode_;
             // @childrenGroupNode: Used as parent for child frame nodes to add layes in tree view
             FrameTreeNode* childrenGroupNode_;
             FrameTreeNode* itemGroupNode_;

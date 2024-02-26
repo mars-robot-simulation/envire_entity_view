@@ -24,7 +24,10 @@ namespace mars
         {
             Q_OBJECT
         public:
-            EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg);
+            EntityViewWidget(
+                QWidget* parent, 
+                cfg_manager::CFGManagerInterface* cfg, 
+                mars::interfaces::ControlCenter* controlCenter);
             virtual ~EntityViewWidget() = default;
 
             // --- rule of five ---
@@ -34,6 +37,7 @@ namespace mars
             void operator=(EntityViewWidget&&) = delete;
         private:
             std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
+            mars::interfaces::ControlCenter* controlCenter_;
             FrameTreeWidget* frameTreeWidget_;
             DataWidgetWrapper* dataWidgetWrapper_;
 

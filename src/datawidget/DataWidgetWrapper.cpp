@@ -21,9 +21,10 @@ namespace mars
 {
     namespace entity_view
     {
-        DataWidgetWrapper::DataWidgetWrapper(QWidget* parent) :
+        DataWidgetWrapper::DataWidgetWrapper(QWidget* parent, mars::interfaces::ControlCenter* const controlCenter) :
             QWidget(parent),
-            envireGraph_(std::const_pointer_cast<const envire::core::EnvireGraph>(mars::interfaces::ControlCenter::envireGraph)),
+            envireGraph_(mars::interfaces::ControlCenter::envireGraph),
+            controlCenter_(controlCenter),
             dataWidget_(new mars::config_map_gui::DataWidget{this, nullptr, true}),
             currentNodeType_(boost::none),
             currentNodeName_(boost::none)
@@ -115,7 +116,29 @@ namespace mars
                 dataWidget_->updateConfigMap(*currentNodeName_, configMap);
             }
 
-            //envireGraph_->updateTransform()
+            // Propagate change
+            //std::vector<interfaces::core_objects_exchange> nodes;
+            //controlCenter_->nodes->getListNodes(&nodes);
+
+            const base::Position translation
+            {
+                configMap["translation"]["x"],
+                configMap["translation"]["y"],
+                configMap["translation"]["z"]
+            };
+            const base::Orientation orientation
+            {
+                configMap["rotation"]["x"],
+                configMap["rotation"]["y"],
+                configMap["rotation"]["z"],
+                configMap["rotation"]["w"]
+            };
+            const envire::core::Transform transform{translation, orientation};
+            std::cout << "update translation to " << translation << std::endl;
+            const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
+            const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
+            envireGraph_->setEdgeProperty(origin, target, transform);
+            std::cout << "fin " << envireGraph_->getEdgeProperty(origin, target).transform.translation << std::endl;
         }
 
         void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)

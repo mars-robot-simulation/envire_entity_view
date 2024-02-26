@@ -24,10 +24,14 @@
 namespace mars
 {    namespace entity_view
     {
-        EntityViewWidget::EntityViewWidget(QWidget* parent, cfg_manager::CFGManagerInterface* cfg) : 
-            mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
+        EntityViewWidget::EntityViewWidget(
+            QWidget* parent, 
+            cfg_manager::CFGManagerInterface* cfg, 
+            mars::interfaces::ControlCenter* controlCenter) 
+            : mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
+            controlCenter_(controlCenter),
             frameTreeWidget_(new FrameTreeWidget{this}),
-            dataWidgetWrapper_(new DataWidgetWrapper{this})
+            dataWidgetWrapper_(new DataWidgetWrapper{this, controlCenter})
         {
             QObject::connect(frameTreeWidget_, SIGNAL(signalSelectedItem(QString, QString, NodeType)), dataWidgetWrapper_, SLOT(slotSelectedItem(QString, QString, NodeType)));
 

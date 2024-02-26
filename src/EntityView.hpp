@@ -8,10 +8,10 @@
 #pragma once
 
 #include <lib_manager/LibManager.hpp>
-#include <lib_manager/LibInterface.hpp>
 #include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars/main_gui/GuiInterface.h>
 
+#include <mars_interfaces/sim/MarsPluginTemplateGUI.h>
 #include <mars_interfaces/Logging.hpp>
 #include <cassert>
 
@@ -22,7 +22,7 @@ namespace mars
 {
     namespace entity_view
     {
-        class EntityView :  public lib_manager::LibInterface,
+        class EntityView :  public mars::interfaces::MarsPluginTemplateGUI,
                             public mars::main_gui::MenuInterface
         {
         public:
@@ -39,6 +39,11 @@ namespace mars
             int getLibVersion() const override {return 1;}
             const std::string getLibName() const override {return std::string("entity_view");}
             CREATE_MODULE_INFO();
+
+            // --- MarsPluginTemplateGUI ---
+            void init();
+            void reset() {};
+            void update(mars::interfaces::sReal time_ms) {};
 
             // --- MenuInterface ---
             virtual void menuAction(int action, bool checked);

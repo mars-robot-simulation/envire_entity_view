@@ -17,8 +17,9 @@
 #include <mars/config_map_gui/DataWidget.h>
 #include <envire_core/items/Transform.hpp>
 
-#include <mars/utils/mathUtils.h>
-#include <mars/utils/misc.h>
+#include <mars_utils/mathUtils.h>
+#include <mars_utils/misc.h>
+#include <mars_interfaces/core_objects_exchange.h>
 
 #include "frametree/FrameTreeNode.hpp" // NodeType
 
@@ -31,7 +32,7 @@ namespace mars
         {
             Q_OBJECT
         public:
-            DataWidgetWrapper(QWidget* parent);
+            DataWidgetWrapper(QWidget* parent, mars::interfaces::ControlCenter* controlCenter);
             virtual ~DataWidgetWrapper() = default;
 
             // --- rule of five ---
@@ -43,7 +44,8 @@ namespace mars
             void setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             void updateForFrame(const std::string& name, const std::string& value);
 
-            std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
+            std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
+            mars::interfaces::ControlCenter* controlCenter_;
             mars::config_map_gui::DataWidget* dataWidget_;
             boost::optional<NodeType> currentNodeType_;
             boost::optional<std::string> currentNodeName_;

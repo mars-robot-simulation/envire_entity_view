@@ -9,17 +9,21 @@
 #include <QWidget>
 #include <QVBoxLayout>
 
-#include <envire_core/graph/EnvireGraph.hpp>
-#include <envire_core/items/Frame.hpp>
-#include <mars_interfaces/sim/ControlCenter.h>
-
-#include <mars/cfg_manager/CFGManagerInterface.h>
 #include <mars/config_map_gui/DataWidget.h>
+#include <mars/cfg_manager/CFGManagerInterface.h>
+
+#include <envire_core/graph/EnvireGraph.hpp>
+#include <envire_core/items/Item.hpp>
+#include <envire_core/items/Frame.hpp>
 #include <envire_core/items/Transform.hpp>
+
+#include <mars_interfaces/core_objects_exchange.h>
+#include <mars_interfaces/sim/PhysicsInterface.h>
+#include <mars_interfaces/sim/ControlCenter.h>
+#include <mars_interfaces/sim/DynamicObject.hpp>
 
 #include <mars_utils/mathUtils.h>
 #include <mars_utils/misc.h>
-#include <mars_interfaces/core_objects_exchange.h>
 
 #include "frametree/FrameTreeNode.hpp" // NodeType
 
@@ -41,8 +45,10 @@ namespace mars
             DataWidgetWrapper(DataWidgetWrapper&&) = delete;
             void operator=(DataWidgetWrapper&&) = delete;
         private:
+            std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
             void setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             void updateForFrame(const std::string& name, const std::string& value);
+            bool propagateTransformationToPhysics(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& translationChange);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;

@@ -15,11 +15,20 @@
  */
 #include "DataWidgetWrapper.hpp"
 
+#include <iostream>
 
 namespace mars
 {
     namespace entity_view
     {
+        namespace constants
+        {
+            const char* kLocalCoordinateGroupName = "local coordinate";
+            const char* kGlobalCoordinateGroupName = "global coordinate";
+            const char* kLocalPositionName = "translation";
+            const char* kGlobalPositionName = "position";
+        } // end namespace constants
+
         DataWidgetWrapper::DataWidgetWrapper(QWidget* parent, mars::interfaces::ControlCenter* const controlCenter) :
             QWidget(parent),
             envireGraph_(mars::interfaces::ControlCenter::envireGraph),
@@ -79,8 +88,8 @@ namespace mars
 
             dataWidget_->setEnabled(true);
             dataWidget_->setEditPattern(std::vector<std::string>{
-                "../" + *currentNodeName_ + "/translation/*",
-                "../" + *currentNodeName_ + "/rotation/*"
+                "../" + *currentNodeName_ + "/" + constants::kGlobalCoordinateGroupName + "/*",
+                "../" + *currentNodeName_ + "/" + constants::kLocalCoordinateGroupName + "/*"
             });
 
             // setup config map
@@ -89,79 +98,84 @@ namespace mars
             //  frameIds
             map["frameID"] = static_cast<std::string>(childFrameId);
             map["parent frameID"] = static_cast<std::string>(parentFrameId);
-            //  translation
-            configmaps::ConfigItem positionConfigItem;
-            mars::utils::Vector positionVector = static_cast<mars::utils::Vector>(transformation.transform.translation);
-            mars::utils::vectorToConfigItem(&positionConfigItem, &positionVector);
-            map["translation"] = positionConfigItem;
-            //  rotation quaternion
-            configmaps::ConfigItem rotationConfigItem;
-            mars::utils::Quaternion rotationTensor = static_cast<mars::utils::Quaternion>(transformation.transform.orientation);
-            mars::utils::quaternionToConfigItem(&rotationConfigItem, &rotationTensor);
-            map["rotation"] = rotationConfigItem;
-            //  rotation euler
-            configmaps::ConfigItem eulerConfigItem;
-            mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(rotationTensor);
-            eulerConfigItem["alpha"] = eulerRotation.alpha;
-            eulerConfigItem["beta"] = eulerRotation.beta;
-            eulerConfigItem["gamma"] = eulerRotation.gamma; 
-            map["rotation"].appendMap(eulerConfigItem);
+            //  global coordinates
+            configmaps::ConfigItem globalCoordinateConfigItem;
+            globalCoordinateConfigItem[constants::kGlobalPositionName] = ConfigItemHelper::setupFromBaseVector3d(transformation.transform.translation); // TODO Change to global
+            globalCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromBaseQuaterniond(transformation.transform.orientation, true); // TODO Change to global
+            map[constants::kGlobalCoordinateGroupName] = globalCoordinateConfigItem;
+            //  local coordinates
+            configmaps::ConfigItem localCoordinateConfigItem;
+            localCoordinateConfigItem[constants::kLocalPositionName] = ConfigItemHelper::setupFromBaseVector3d(transformation.transform.translation); 
+            localCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromBaseQuaterniond(transformation.transform.orientation, true);
+            map[constants::kLocalCoordinateGroupName] = localCoordinateConfigItem;
 
             dataWidget_->setConfigMap(*currentNodeName_, map);
         }
 
         void DataWidgetWrapper::updateForFrame(const std::string& name, const std::string& value)
         {
+            if (mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name) ||
+                mars::utils::matchPattern(std::string{"*/"} + constants::kGlobalCoordinateGroupName + "/", name))
+            {
+                const std::string coordinateGroup = mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name) ? 
+                    std::string{constants::kLocalCoordinateGroupName} : std::string{constants::kGlobalCoordinateGroupName};
+                handleCoordinateModification(coordinateGroup, name, value);
+            }
+        }
+
+
+        void DataWidgetWrapper::handleCoordinateModification(const std::string& coordinateGroup, const std::string& name, const std::string& value)
+        {
             configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
 
             // Handle Rotation conversion
-            if(mars::utils::matchPattern("*rotation/", name))
+            if(mars::utils::matchPattern("*rotation/*", name))
             {
-                if (mars::utils::matchPattern("*rotation/alpha", name) || 
-                    mars::utils::matchPattern("*rotation/beta", name) ||
-                    mars::utils::matchPattern("*rotation/gamma", name))
+                if (mars::utils::matchPattern("*rotation/euler/*", name))
                 {
                     // update quaternion from euler
                     mars::utils::sRotation eulerRotation;
-                    eulerRotation.alpha = configMap["rotation"]["alpha"];
-                    eulerRotation.beta = configMap["rotation"]["beta"];
-                    eulerRotation.gamma = configMap["rotation"]["gamma"];
+                    eulerRotation.alpha = configMap[coordinateGroup]["rotation"]["euler"]["alpha"];
+                    eulerRotation.beta =  configMap[coordinateGroup]["rotation"]["euler"]["beta"];
+                    eulerRotation.gamma = configMap[coordinateGroup]["rotation"]["euler"]["gamma"];
                     mars::utils::Quaternion quaternion = mars::utils::eulerToQuaternion(eulerRotation);
                     configmaps::ConfigItem quaternionConfigItem;
                     mars::utils::quaternionToConfigItem(&quaternionConfigItem, &quaternion);
-                    configMap["rotation"].updateMap(quaternionConfigItem);
+                    configMap[coordinateGroup]["rotation"]["quaternion"].updateMap(quaternionConfigItem);
                 }
                 else
                 {
                     // update euler from quaternion
                     mars::utils::Quaternion quaternion;
-                    quaternion.x() = configMap["rotation"]["x"];
-                    quaternion.y() = configMap["rotation"]["y"];
-                    quaternion.z() = configMap["rotation"]["z"];
-                    quaternion.w() = configMap["rotation"]["w"];
+                    quaternion.x() = configMap[coordinateGroup]["rotation"]["quaternion"]["x"];
+                    quaternion.y() = configMap[coordinateGroup]["rotation"]["quaternion"]["y"];
+                    quaternion.z() = configMap[coordinateGroup]["rotation"]["quaternion"]["z"];
+                    quaternion.w() = configMap[coordinateGroup]["rotation"]["quaternion"]["w"];
                     mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(quaternion);
                     configmaps::ConfigItem eulerConfigItem;
                     eulerConfigItem["alpha"] = eulerRotation.alpha;
                     eulerConfigItem["beta"] = eulerRotation.beta;
                     eulerConfigItem["gamma"] = eulerRotation.gamma; 
-                    configMap["rotation"].updateMap(eulerConfigItem);
+                    configMap[coordinateGroup]["rotation"]["euler"].updateMap(eulerConfigItem);
                 }
                 dataWidget_->updateConfigMap(*currentNodeName_, configMap);
             }
 
             // Propagate change
+            const std::string& positionString = coordinateGroup == constants::kLocalCoordinateGroupName ? 
+                std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
             const base::Position translation
             {
-                configMap["translation"]["x"],
-                configMap["translation"]["y"],
-                configMap["translation"]["z"]
+                configMap[coordinateGroup][positionString]["x"],
+                configMap[coordinateGroup][positionString]["y"],
+                configMap[coordinateGroup][positionString]["z"]
             };
             const base::Orientation orientation
             {
-                configMap["rotation"]["x"],
-                configMap["rotation"]["y"],
-                configMap["rotation"]["z"],
-                configMap["rotation"]["w"]
+                configMap[coordinateGroup]["rotation"]["quaternion"]["x"],
+                configMap[coordinateGroup]["rotation"]["quaternion"]["y"],
+                configMap[coordinateGroup]["rotation"]["quaternion"]["z"],
+                configMap[coordinateGroup]["rotation"]["quaternion"]["w"]
             };
             const envire::core::Transform transform{translation, orientation};
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
@@ -180,6 +194,7 @@ namespace mars
             if (!subControlCenter)
             {
                 // There is no physics simulation if there is no subControlCenter managing the frame
+                std::cout << "no subcontrolcenter found" << std::endl;
                 return false;
             }
 
@@ -187,6 +202,7 @@ namespace mars
             if (!dynamicObject)
             {
                 // The frame is not physically simulated
+                std::cout << "no dynamic item for target " << target << std::endl;
                 return false;
             }
 
@@ -199,23 +215,30 @@ namespace mars
             mars::utils::Vector p;
             while(!processingPool.empty())
             {
+                // Process next object
                 auto& currentObject = processingPool.back();
+                std::cout << "processing " << currentObject->getName() << std::endl;
                 processingPool.pop_back();
                 currentObject->getPosition(&p);
                 currentObject->setPosition(p + translationChange);
                 currentObject->setLinearVelocity(zero);
                 currentObject->setAngularVelocity(zero);
                 processedObjects.insert(currentObject);
+
+                // Extend processing pool
                 for (auto& linkedObject: currentObject->getLinkedFrames())
                 {
+                    std::cout << "checking for adding " << linkedObject->getName() << std::endl;
                     if (processedObjects.find(linkedObject) != processedObjects.end())
                     {
+                        // already processed
                         continue;
                     }
 
                     const auto& it = std::find(processingPool.begin(), processingPool.end(), linkedObject);
                     if (it != processingPool.end())
                     {
+                        // already planned for processing
                         continue;
                     }
 

@@ -60,6 +60,7 @@ set(SOURCES_H
   src/frametree/FrameTreeView.hpp
   src/frametree/FrameTreeNode.hpp
   src/frametree/FrameTree.hpp
+  src/datawidget/ConfigItemHelper.hpp
   src/datawidget/DataWidgetWrapper.hpp
 )
 
@@ -71,6 +72,7 @@ set(TARGET_SRC
   src/frametree/FrameTreeView.cpp
   src/frametree/FrameTreeNode.cpp
   src/frametree/FrameTree.cpp
+  src/datawidget/ConfigItemHelper.cpp
   src/datawidget/DataWidgetWrapper.cpp
 )
 

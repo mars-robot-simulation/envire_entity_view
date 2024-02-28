@@ -24,14 +24,24 @@
 
 #include <mars_utils/mathUtils.h>
 #include <mars_utils/misc.h>
+#include <configmaps/ConfigData.h>
 
 #include "frametree/FrameTreeNode.hpp" // NodeType
+#include "ConfigItemHelper.hpp"
 
 
 namespace mars
 {
     namespace entity_view
     {
+        namespace constants
+        {
+            extern const char* kLocalCoordinateGroupName;
+            extern const char* kGlobalCoordinateGroupName;
+            extern const char* kLocalPositionName;
+            extern const char* kGlobalPositionName;
+        } // end namespace constants
+
         class DataWidgetWrapper : public QWidget
         {
             Q_OBJECT
@@ -48,6 +58,7 @@ namespace mars
             std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
             void setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             void updateForFrame(const std::string& name, const std::string& value);
+            void handleCoordinateModification(const std::string& coordinateGroup, const std::string& name, const std::string& value);
             bool propagateTransformationToPhysics(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& translationChange);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;

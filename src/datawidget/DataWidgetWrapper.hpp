@@ -18,6 +18,7 @@
 #include <envire_core/items/Transform.hpp>
 
 #include <mars_interfaces/core_objects_exchange.h>
+#include <mars_interfaces/sim/AbsolutePose.hpp>
 #include <mars_interfaces/sim/PhysicsInterface.h>
 #include <mars_interfaces/sim/ControlCenter.h>
 #include <mars_interfaces/sim/DynamicObject.hpp>
@@ -55,7 +56,9 @@ namespace mars
             DataWidgetWrapper(DataWidgetWrapper&&) = delete;
             void operator=(DataWidgetWrapper&&) = delete;
         private:
+            mars::interfaces::AbsolutePose* getAbsolutePose(const envire::core::FrameId& frameId);
             std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
+
             void setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             void updateForFrame(const std::string& name, const std::string& value);
             void handleCoordinateModification(const std::string& coordinateGroup, const std::string& name, const std::string& value);

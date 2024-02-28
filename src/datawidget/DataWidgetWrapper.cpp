@@ -44,6 +44,19 @@ namespace mars
             setLayout(layout);
         }
 
+        mars::interfaces::AbsolutePose* DataWidgetWrapper::getAbsolutePose(const envire::core::FrameId& frameId)
+        {
+            if (!envireGraph_->containsItems<envire::core::Item<interfaces::AbsolutePose>>(frameId))
+            {
+                return nullptr;
+            }
+            
+            // This returns THE FIRST AbsolutePoseItem and throws if there is none. 
+            envire::core::EnvireGraph::ItemIterator<envire::core::Item<interfaces::AbsolutePose>> it = 
+                envireGraph_->getItem<envire::core::Item<interfaces::AbsolutePose>>(frameId);
+            return &it->getData();
+        }
+
         // @getSubControlCenter: This is essentially copy paste of envire_mars_ode_physics::EnvireOdePhysicsPlugins::getControlCenter
         std::shared_ptr<mars::interfaces::SubControlCenter> DataWidgetWrapper::getSubControlCenter(const envire::core::FrameId& frameId)
         {
@@ -100,8 +113,9 @@ namespace mars
             map["parent frameID"] = static_cast<std::string>(parentFrameId);
             //  global coordinates
             configmaps::ConfigItem globalCoordinateConfigItem;
-            globalCoordinateConfigItem[constants::kGlobalPositionName] = ConfigItemHelper::setupFromBaseVector3d(transformation.transform.translation); // TODO Change to global
-            globalCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromBaseQuaterniond(transformation.transform.orientation, true); // TODO Change to global
+            const mars::interfaces::AbsolutePose* absolutePose = getAbsolutePose(childFrameId);
+            globalCoordinateConfigItem[constants::kGlobalPositionName] = ConfigItemHelper::setupFromMarsVector(absolutePose->position); // TODO Change to global
+            globalCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(absolutePose->rotation, true); // TODO Change to global
             map[constants::kGlobalCoordinateGroupName] = globalCoordinateConfigItem;
             //  local coordinates
             configmaps::ConfigItem localCoordinateConfigItem;

@@ -44,6 +44,7 @@ namespace mars
             setLayout(layout);
         }
 
+        // @getAbsolutePose: This is essentially copy paste of mars::envire_mars_graphics::EnvireMarsGraphics::itemAdded
         mars::interfaces::AbsolutePose* DataWidgetWrapper::getAbsolutePose(const envire::core::FrameId& frameId)
         {
             if (!envireGraph_->containsItems<envire::core::Item<interfaces::AbsolutePose>>(frameId))
@@ -131,15 +132,19 @@ namespace mars
             if (mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name) ||
                 mars::utils::matchPattern(std::string{"*/"} + constants::kGlobalCoordinateGroupName + "/", name))
             {
-                const std::string coordinateGroup = mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name) ? 
-                    std::string{constants::kLocalCoordinateGroupName} : std::string{constants::kGlobalCoordinateGroupName};
-                handleCoordinateModification(coordinateGroup, name, value);
+                handleCoordinateModification(name, value);
             }
         }
 
-
-        void DataWidgetWrapper::handleCoordinateModification(const std::string& coordinateGroup, const std::string& name, const std::string& value)
+        void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value)
         {
+            // Define group node names
+            const bool localCoordinatesChanged = mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name);
+            const std::string coordinateGroup = localCoordinatesChanged ? 
+                std::string{constants::kLocalCoordinateGroupName} : std::string{constants::kGlobalCoordinateGroupName};
+            const std::string positionString = localCoordinatesChanged ? 
+                std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
+
             configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
 
             // Handle Rotation conversion
@@ -150,7 +155,7 @@ namespace mars
                     // update quaternion from euler
                     mars::utils::sRotation eulerRotation;
                     eulerRotation.alpha = configMap[coordinateGroup]["rotation"]["euler"]["alpha"];
-                    eulerRotation.beta =  configMap[coordinateGroup]["rotation"]["euler"]["beta"];
+                    eulerRotation.beta  = configMap[coordinateGroup]["rotation"]["euler"]["beta"];
                     eulerRotation.gamma = configMap[coordinateGroup]["rotation"]["euler"]["gamma"];
                     mars::utils::Quaternion quaternion = mars::utils::eulerToQuaternion(eulerRotation);
                     configmaps::ConfigItem quaternionConfigItem;
@@ -168,7 +173,7 @@ namespace mars
                     mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(quaternion);
                     configmaps::ConfigItem eulerConfigItem;
                     eulerConfigItem["alpha"] = eulerRotation.alpha;
-                    eulerConfigItem["beta"] = eulerRotation.beta;
+                    eulerConfigItem["beta"]  = eulerRotation.beta;
                     eulerConfigItem["gamma"] = eulerRotation.gamma; 
                     configMap[coordinateGroup]["rotation"]["euler"].updateMap(eulerConfigItem);
                 }
@@ -176,8 +181,6 @@ namespace mars
             }
 
             // Propagate change
-            const std::string& positionString = coordinateGroup == constants::kLocalCoordinateGroupName ? 
-                std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
             const base::Position translation
             {
                 configMap[coordinateGroup][positionString]["x"],
@@ -194,7 +197,7 @@ namespace mars
             const envire::core::Transform transform{translation, orientation};
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
-            const base::Position oldTranslation = envireGraph_->getEdgeProperty(origin, target).transform.translation;
+            const base::Position oldTranslation = localCoordinatesChanged ? envireGraph_->getEdgeProperty(origin, target).transform.translation : getAbsolutePose(target)->position;
 
             if (!propagateTransformationToPhysics(origin, target, transform.transform.translation - oldTranslation))
             {
@@ -208,7 +211,6 @@ namespace mars
             if (!subControlCenter)
             {
                 // There is no physics simulation if there is no subControlCenter managing the frame
-                std::cout << "no subcontrolcenter found" << std::endl;
                 return false;
             }
 
@@ -216,7 +218,6 @@ namespace mars
             if (!dynamicObject)
             {
                 // The frame is not physically simulated
-                std::cout << "no dynamic item for target " << target << std::endl;
                 return false;
             }
 
@@ -231,7 +232,6 @@ namespace mars
             {
                 // Process next object
                 auto& currentObject = processingPool.back();
-                std::cout << "processing " << currentObject->getName() << std::endl;
                 processingPool.pop_back();
                 currentObject->getPosition(&p);
                 currentObject->setPosition(p + translationChange);
@@ -242,7 +242,6 @@ namespace mars
                 // Extend processing pool
                 for (auto& linkedObject: currentObject->getLinkedFrames())
                 {
-                    std::cout << "checking for adding " << linkedObject->getName() << std::endl;
                     if (processedObjects.find(linkedObject) != processedObjects.end())
                     {
                         // already processed

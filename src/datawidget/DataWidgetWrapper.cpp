@@ -199,13 +199,15 @@ namespace mars
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
             const base::Position oldTranslation = localCoordinatesChanged ? envireGraph_->getEdgeProperty(origin, target).transform.translation : getAbsolutePose(target)->position;
 
-            if (!propagateTransformationToPhysics(origin, target, transform.transform.translation - oldTranslation))
+            if (!propagateTransformationToPhysics(origin, target, transform.transform.translation - oldTranslation, localCoordinatesChanged))
             {
                 envireGraph_->setEdgeProperty(origin, target, transform);
             }
         }
 
-        bool DataWidgetWrapper::propagateTransformationToPhysics(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& translationChange)
+        bool DataWidgetWrapper::propagateTransformationToPhysics(
+            const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& translationChange,
+            bool onlyAffectChildren)
         {
             std::shared_ptr<mars::interfaces::SubControlCenter> subControlCenter = getSubControlCenter(target);
             if (!subControlCenter)
@@ -225,8 +227,16 @@ namespace mars
             std::vector<std::shared_ptr<mars::interfaces::DynamicObject>> processingPool;
             processingPool.push_back(dynamicObject);
 
-            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            // set up set of already processed objects
             std::set<std::shared_ptr<mars::interfaces::DynamicObject>> processedObjects;
+            if (onlyAffectChildren)
+            {
+                // Note: This may be nullptr, which is fine
+                std::shared_ptr<mars::interfaces::DynamicObject> parentDynamicObject = subControlCenter->physics->getFrame(origin);
+                processedObjects.insert(parentDynamicObject);
+            }
+
+            const mars::utils::Vector zero{0.0, 0.0, 0.0};
             mars::utils::Vector p;
             while(!processingPool.empty())
             {

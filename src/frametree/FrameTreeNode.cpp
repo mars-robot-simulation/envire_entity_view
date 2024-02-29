@@ -147,7 +147,7 @@ namespace mars
                     catch(...)
                     {
                         // TODO: Add log warning for missing type name
-                        name = std::string(itemType_->name()); //.substr(21);
+                        name = std::string(itemType_->name());
                     }
                     name += " (" + std::to_string(childrenCount()) + ")";
                     break;

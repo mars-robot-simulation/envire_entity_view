@@ -169,10 +169,12 @@ namespace mars
                 if (mars::utils::matchPattern("*rotation/euler/*", name))
                 {
                     // update quaternion from euler
-                    mars::utils::sRotation eulerRotation;
-                    eulerRotation.alpha = configMap[coordinateGroup]["rotation"]["euler"]["alpha"];
-                    eulerRotation.beta  = configMap[coordinateGroup]["rotation"]["euler"]["beta"];
-                    eulerRotation.gamma = configMap[coordinateGroup]["rotation"]["euler"]["gamma"];
+                    mars::utils::sRotation eulerRotation
+                    {
+                        configMap[coordinateGroup]["rotation"]["euler"]["alpha"],
+                        configMap[coordinateGroup]["rotation"]["euler"]["beta"],
+                        configMap[coordinateGroup]["rotation"]["euler"]["gamma"]
+                    };
                     mars::utils::Quaternion quaternion = mars::utils::eulerToQuaternion(eulerRotation);
                     configmaps::ConfigItem quaternionConfigItem;
                     mars::utils::quaternionToConfigItem(&quaternionConfigItem, &quaternion);
@@ -181,11 +183,13 @@ namespace mars
                 else
                 {
                     // update euler from quaternion
-                    mars::utils::Quaternion quaternion;
-                    quaternion.x() = configMap[coordinateGroup]["rotation"]["quaternion"]["x"];
-                    quaternion.y() = configMap[coordinateGroup]["rotation"]["quaternion"]["y"];
-                    quaternion.z() = configMap[coordinateGroup]["rotation"]["quaternion"]["z"];
-                    quaternion.w() = configMap[coordinateGroup]["rotation"]["quaternion"]["w"];
+                    mars::utils::Quaternion quaternion
+                    {
+                        configMap[coordinateGroup]["rotation"]["quaternion"]["w"],
+                        configMap[coordinateGroup]["rotation"]["quaternion"]["x"],
+                        configMap[coordinateGroup]["rotation"]["quaternion"]["y"],
+                        configMap[coordinateGroup]["rotation"]["quaternion"]["z"]
+                    };
                     mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(quaternion);
                     configmaps::ConfigItem eulerConfigItem;
                     eulerConfigItem["alpha"] = eulerRotation.alpha;
@@ -205,17 +209,17 @@ namespace mars
             };
             const base::Orientation orientation
             {
+                configMap[coordinateGroup]["rotation"]["quaternion"]["w"],
                 configMap[coordinateGroup]["rotation"]["quaternion"]["x"],
                 configMap[coordinateGroup]["rotation"]["quaternion"]["y"],
-                configMap[coordinateGroup]["rotation"]["quaternion"]["z"],
-                configMap[coordinateGroup]["rotation"]["quaternion"]["w"]
+                configMap[coordinateGroup]["rotation"]["quaternion"]["z"]
             };
             const envire::core::Transform newTransform{translation, orientation};
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
             if(!propagateTransformation(origin, target, newTransform, localCoordinatesChanged))
             {
-                // TODO: Deal with case without subcontrolcenter or dynamicObject
+                envireGraph_->setEdgeProperty(origin, target, newTransform);
             }
         }
 

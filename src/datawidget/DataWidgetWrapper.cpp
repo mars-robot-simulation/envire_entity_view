@@ -16,6 +16,7 @@
 #include "DataWidgetWrapper.hpp"
 
 #include <iostream>
+#include <QPushButton>
 
 namespace mars
 {
@@ -23,10 +24,10 @@ namespace mars
     {
         namespace constants
         {
-            const char* kLocalCoordinateGroupName = "local coordinate";
-            const char* kGlobalCoordinateGroupName = "global coordinate";
-            const char* kLocalPositionName = "translation";
-            const char* kGlobalPositionName = "position";
+            const char* kLocalCoordinateGroupName{"local coordinate"};
+            const char* kGlobalCoordinateGroupName{"global coordinate"};
+            const char* kLocalPositionName{"translation"};
+            const char* kGlobalPositionName{"position"};
         } // end namespace constants
 
         DataWidgetWrapper::DataWidgetWrapper(QWidget* parent, mars::interfaces::ControlCenter* const controlCenter) :
@@ -37,9 +38,14 @@ namespace mars
             currentNodeType_(boost::none),
             currentNodeName_(boost::none)
         {
+            QPushButton* refreshValuesButton = new QPushButton(this);
+            refreshValuesButton->setText("Refresh values");
+            QObject::connect(refreshValuesButton, SIGNAL(released()), this, SLOT(slotRefreshValues()));
+
             QObject::connect(dataWidget_, SIGNAL(valueChanged(std::string, std::string)), this, SLOT(slotValueChanged(std::string, std::string)));
             dataWidget_->setDisabled(true);
             QVBoxLayout* layout = new QVBoxLayout{this};
+            layout->addWidget(refreshValuesButton);
             layout->addWidget(dataWidget_);
             setLayout(layout);
         }
@@ -92,7 +98,7 @@ namespace mars
             return nullptr;
         }
 
-        void DataWidgetWrapper::setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId)
+        void DataWidgetWrapper::setupDataWidgetForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId)
         {
             // root frame
             if (childFrameId == parentFrameId)
@@ -106,9 +112,13 @@ namespace mars
                 "../" + *currentNodeName_ + "/" + constants::kLocalCoordinateGroupName + "/*"
             });
 
-            // setup config map
+            configmaps::ConfigMap map = setupConfigMapForFrame(childFrameId, parentFrameId);
+            dataWidget_->setConfigMap(*currentNodeName_, map);
+        }
+
+        configmaps::ConfigMap DataWidgetWrapper::setupConfigMapForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId)
+        {
             configmaps::ConfigMap map;
-            const envire::core::Transform& transformation = envireGraph_->getTransform(parentFrameId, childFrameId);
             //  frameIds
             map["frameID"] = static_cast<std::string>(childFrameId);
             map["parent frameID"] = static_cast<std::string>(parentFrameId);
@@ -120,23 +130,31 @@ namespace mars
             map[constants::kGlobalCoordinateGroupName] = globalCoordinateConfigItem;
             //  local coordinates
             configmaps::ConfigItem localCoordinateConfigItem;
+            const envire::core::Transform& transformation = envireGraph_->getTransform(parentFrameId, childFrameId);
             localCoordinateConfigItem[constants::kLocalPositionName] = ConfigItemHelper::setupFromBaseVector3d(transformation.transform.translation); 
             localCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromBaseQuaterniond(transformation.transform.orientation, true);
             map[constants::kLocalCoordinateGroupName] = localCoordinateConfigItem;
 
-            dataWidget_->setConfigMap(*currentNodeName_, map);
+            return map;
         }
 
-        void DataWidgetWrapper::updateForFrame(const std::string& name, const std::string& value)
+        void DataWidgetWrapper::modifyForFrame(const std::string& name, const std::string& value)
         {
+            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
+            const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
+
             if (mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name) ||
                 mars::utils::matchPattern(std::string{"*/"} + constants::kGlobalCoordinateGroupName + "/", name))
             {
-                handleCoordinateModification(name, value);
+                handleCoordinateModification(name, value, configMap);
             }
+
+            // Disable until modification is handled in mars
+            dataWidget_->setDisabled(true);
         }
 
-        void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value)
+        void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap)
         {
             // Define group node names
             const bool localCoordinatesChanged = mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name);
@@ -144,8 +162,6 @@ namespace mars
                 std::string{constants::kLocalCoordinateGroupName} : std::string{constants::kGlobalCoordinateGroupName};
             const std::string positionString = localCoordinatesChanged ? 
                 std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
-
-            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
 
             // Handle Rotation conversion
             if(mars::utils::matchPattern("*rotation/*", name))
@@ -194,21 +210,24 @@ namespace mars
                 configMap[coordinateGroup]["rotation"]["quaternion"]["z"],
                 configMap[coordinateGroup]["rotation"]["quaternion"]["w"]
             };
-            const envire::core::Transform transform{translation, orientation};
+            const envire::core::Transform newTransform{translation, orientation};
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
-            const base::Position oldTranslation = localCoordinatesChanged ? envireGraph_->getEdgeProperty(origin, target).transform.translation : getAbsolutePose(target)->position;
-
-            if (!propagateTransformationToPhysics(origin, target, transform.transform.translation - oldTranslation, localCoordinatesChanged))
+            if(!propagateTransformation(origin, target, newTransform, localCoordinatesChanged))
             {
-                envireGraph_->setEdgeProperty(origin, target, transform);
+                // TODO: Deal with case without subcontrolcenter or dynamicObject
             }
         }
 
-        bool DataWidgetWrapper::propagateTransformationToPhysics(
-            const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& translationChange,
-            bool onlyAffectChildren)
+        bool DataWidgetWrapper::propagateTransformation(
+            const envire::core::FrameId& origin, const envire::core::FrameId& target, const envire::core::Transform& newTransform,
+            bool localCoordinatesChanged)
         {
+            const mars::interfaces::AbsolutePose* globalPose = getAbsolutePose(target);
+            const envire::core::Transform& localTransform = envireGraph_->getEdgeProperty(origin, target);
+            const base::Position oldTranslation = localCoordinatesChanged ? localTransform.transform.translation : globalPose->position;
+            const base::Quaterniond oldRotation = localCoordinatesChanged ? localTransform.transform.orientation : globalPose->rotation;
+
             std::shared_ptr<mars::interfaces::SubControlCenter> subControlCenter = getSubControlCenter(target);
             if (!subControlCenter)
             {
@@ -219,32 +238,43 @@ namespace mars
             std::shared_ptr<mars::interfaces::DynamicObject> dynamicObject = subControlCenter->physics->getFrame(target);
             if (!dynamicObject)
             {
-                // The frame is not physically simulated
+                // The frame has no dynamic object
                 return false;
             }
 
+            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            mars::utils::Vector position;
+            const auto translationDifference = newTransform.transform.translation - oldTranslation;
+
+            /// Local transformation
+            if (localCoordinatesChanged)
+            {
+                const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
+                if (!parentPose)
+                {
+                    throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
+                }
+                dynamicObject->getPosition(&position);
+                dynamicObject->setPosition(position + parentPose->rotation * translationDifference);
+                dynamicObject->setLinearVelocity(zero);
+                dynamicObject->setAngularVelocity(zero);
+                return true;
+            }
+
+            /// Global transformation
             // set up processing pool
             std::vector<std::shared_ptr<mars::interfaces::DynamicObject>> processingPool;
             processingPool.push_back(dynamicObject);
 
             // set up set of already processed objects
             std::set<std::shared_ptr<mars::interfaces::DynamicObject>> processedObjects;
-            if (onlyAffectChildren)
-            {
-                // Note: This may be nullptr, which is fine
-                std::shared_ptr<mars::interfaces::DynamicObject> parentDynamicObject = subControlCenter->physics->getFrame(origin);
-                processedObjects.insert(parentDynamicObject);
-            }
-
-            const mars::utils::Vector zero{0.0, 0.0, 0.0};
-            mars::utils::Vector p;
             while(!processingPool.empty())
             {
                 // Process next object
                 auto& currentObject = processingPool.back();
                 processingPool.pop_back();
-                currentObject->getPosition(&p);
-                currentObject->setPosition(p + translationChange);
+                currentObject->getPosition(&position);
+                currentObject->setPosition(position + translationDifference);
                 currentObject->setLinearVelocity(zero);
                 currentObject->setAngularVelocity(zero);
                 processedObjects.insert(currentObject);
@@ -282,7 +312,7 @@ namespace mars
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
-                    setupForFrame(envire::core::FrameId{*currentNodeName_}, envire::core::FrameId{parentFrameId.toStdString()});
+                    setupDataWidgetForFrame(envire::core::FrameId{*currentNodeName_}, envire::core::FrameId{parentFrameId.toStdString()});
                     debugText += " (frame node)";
                     break;
                 case NodeType::kChildrenGroupNode:
@@ -314,7 +344,7 @@ namespace mars
             switch(*currentNodeType_)
             {
                 case NodeType::kFrameNode:
-                    updateForFrame(name, value);
+                    modifyForFrame(name, value);
                     break;
                 default:
                     throw std::logic_error("value changed not implemented for node type " + static_cast<int>(*currentNodeType_));
@@ -322,5 +352,14 @@ namespace mars
             
         }
 
+        void DataWidgetWrapper::slotRefreshValues()
+        {
+            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
+            const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
+            configMap = setupConfigMapForFrame(target, origin);
+            dataWidget_->updateConfigMap(*currentNodeName_, configMap);
+            dataWidget_->setEnabled(true);
+        }
     } // end namespace entity_view
 } // end namespace mars

@@ -59,10 +59,11 @@ namespace mars
             mars::interfaces::AbsolutePose* getAbsolutePose(const envire::core::FrameId& frameId);
             std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
 
-            void setupForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
-            void updateForFrame(const std::string& name, const std::string& value);
-            void handleCoordinateModification(const std::string& name, const std::string& value);
-            bool propagateTransformationToPhysics(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& translationChange, bool onlyAffectChildren = false);
+            void setupDataWidgetForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
+            configmaps::ConfigMap setupConfigMapForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
+            void modifyForFrame(const std::string& name, const std::string& value);
+            void handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap);
+            bool propagateTransformation(const envire::core::FrameId& origin, const envire::core::FrameId& target, const envire::core::Transform& newTransform, bool localCoordinatesChanged = false);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;
@@ -73,6 +74,8 @@ namespace mars
             void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType);
             // @slotValueChanged: Will be triggered when DataWidget::valueChanged(std::string, std::string) is emitted
             void slotValueChanged(std::string name, std::string value);
+
+            void slotRefreshValues();
         };
     } // end namespace entity_view
 } // end namespace mars

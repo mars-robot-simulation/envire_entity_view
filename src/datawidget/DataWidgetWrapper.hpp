@@ -57,7 +57,10 @@ namespace mars
             void operator=(DataWidgetWrapper&&) = delete;
         private:
             mars::interfaces::AbsolutePose* getAbsolutePose(const envire::core::FrameId& frameId);
+            envire::core::FrameId getFrameId(std::shared_ptr<mars::interfaces::DynamicObject> dynamicObject) const;
+            envire::core::FrameId getParentFrameId(const envire::core::FrameId& frameId) const;
             std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
+            
 
             void setupDataWidgetForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             configmaps::ConfigMap setupConfigMapForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
@@ -76,6 +79,57 @@ namespace mars
             void slotValueChanged(std::string name, std::string value);
 
             void slotRefreshValues();
+        };
+
+        struct FrameLocator : public boost::default_bfs_visitor
+        {
+            FrameLocator(const std::shared_ptr<const mars::interfaces::DynamicObject> dynamicObject, envire::core::FrameId& outFrameId) :
+                outFrameId_{outFrameId}, dynamicObject_{dynamicObject}
+            {}
+
+            template <typename Vertex, typename Graph>
+            void discover_vertex(Vertex v, const Graph& g)
+            {
+                envire::core::Frame::ItemMap items{boost::get(&envire::core::Frame::items, g, v)};
+                const auto& it = items.find(std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)});
+                if (it != items.end())
+                {
+                    for (const auto& item : it->second)
+                    {
+                        std::shared_ptr<mars::interfaces::DynamicObject> currentObject = reinterpret_cast<mars::interfaces::DynamicObjectItem*>(item->getRawData())->dynamicObject;
+                        if (currentObject.get() == dynamicObject_.get())
+                        {
+                            outFrameId_ = boost::get(&envire::core::Frame::id, g, v);
+                        }
+                    }
+                }
+            }
+        private:
+            envire::core::FrameId& outFrameId_;
+            const std::shared_ptr<const mars::interfaces::DynamicObject> dynamicObject_;
+        };
+
+        struct ParentFrameLocator : public boost::default_bfs_visitor
+        {
+            ParentFrameLocator(const envire::core::FrameId& frameId, envire::core::FrameId& outFrameId) :
+                outFrameId_{outFrameId}, frameId_{frameId}
+            {}
+
+            template <typename Edge, typename Graph>
+            void tree_edge(Edge e, const Graph& g)
+            {
+                const auto& sourceFrame = boost::source(e, g);
+                const auto& targetFrame = boost::target(e, g);
+                const envire::core::FrameId& sourceFrameId = boost::get(&envire::core::Frame::id, g, sourceFrame);
+                const envire::core::FrameId& targetFrameId = boost::get(&envire::core::Frame::id, g, targetFrame);
+                if (targetFrameId == frameId_)
+                {
+                    outFrameId_ = sourceFrameId;
+                }
+            }
+        private:
+            envire::core::FrameId& outFrameId_;
+            const envire::core::FrameId& frameId_;
         };
     } // end namespace entity_view
 } // end namespace mars

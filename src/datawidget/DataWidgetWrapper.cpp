@@ -64,6 +64,22 @@ namespace mars
             return &it->getData();
         }
 
+        envire::core::FrameId DataWidgetWrapper::getFrameId(std::shared_ptr<mars::interfaces::DynamicObject> dynamicObject) const
+        {
+            envire::core::FrameId resultFrameId;
+            const auto& envireRoot = envireGraph_->vertex("world");
+            envireGraph_->breadthFirstSearch(envireRoot, boost::visitor(FrameLocator(dynamicObject, resultFrameId)));
+            return resultFrameId;
+        }
+
+        envire::core::FrameId DataWidgetWrapper::getParentFrameId(const envire::core::FrameId& frameId) const
+        {
+            envire::core::FrameId resultFrameId;
+            const auto& envireRoot = envireGraph_->vertex("world");
+            envireGraph_->breadthFirstSearch(envireRoot, boost::visitor(ParentFrameLocator(frameId, resultFrameId)));
+            return resultFrameId;
+        }
+
         // @getSubControlCenter: This is essentially copy paste of envire_mars_ode_physics::EnvireOdePhysicsPlugins::getControlCenter
         std::shared_ptr<mars::interfaces::SubControlCenter> DataWidgetWrapper::getSubControlCenter(const envire::core::FrameId& frameId)
         {
@@ -249,17 +265,20 @@ namespace mars
             const mars::utils::Vector zero{0.0, 0.0, 0.0};
             mars::utils::Vector position;
             const auto translationDifference = newTransform.transform.translation - oldTranslation;
+            //const auto rotationChange = newTransform.transform.orientation * oldRotation.inverse();
+            const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
+            if (!parentPose)
+            {
+                throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
+            }
 
             /// Local transformation
             if (localCoordinatesChanged)
             {
-                const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
-                if (!parentPose)
-                {
-                    throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
-                }
+
                 dynamicObject->getPosition(&position);
                 dynamicObject->setPosition(position + parentPose->rotation * translationDifference);
+                dynamicObject->setRotation(newTransform.transform.orientation * parentPose->rotation);
                 dynamicObject->setLinearVelocity(zero);
                 dynamicObject->setAngularVelocity(zero);
                 return true;
@@ -272,15 +291,30 @@ namespace mars
 
             // set up set of already processed objects
             std::set<std::shared_ptr<mars::interfaces::DynamicObject>> processedObjects;
+
+            // 
+            mars::utils::Quaternion rotation;
             while(!processingPool.empty())
             {
-                // Process next object
-                auto& currentObject = processingPool.back();
+                // Get next object
+                std::shared_ptr<mars::interfaces::DynamicObject>& currentObject = processingPool.back();
                 processingPool.pop_back();
+
+                // Set new rotation
+                currentObject->getRotation(&rotation);
+                const mars::utils::Quaternion& newRotation{rotation * oldRotation.inverse() * newTransform.transform.orientation};
+                currentObject->setRotation(newRotation);
+
+                // Set new position
                 currentObject->getPosition(&position);
+                // TODO: Consider new rotation...
                 currentObject->setPosition(position + translationDifference);
+
+                // Reset velocities
                 currentObject->setLinearVelocity(zero);
                 currentObject->setAngularVelocity(zero);
+
+                // Mark processed
                 processedObjects.insert(currentObject);
 
                 // Extend processing pool

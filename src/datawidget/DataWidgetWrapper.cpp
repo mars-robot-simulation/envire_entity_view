@@ -66,22 +66,6 @@ namespace mars
             return &it->getData();
         }
 
-        envire::core::FrameId DataWidgetWrapper::getFrameId(std::shared_ptr<mars::interfaces::DynamicObject> dynamicObject) const
-        {
-            envire::core::FrameId resultFrameId;
-            const auto& envireRoot = envireGraph_->vertex("world");
-            envireGraph_->breadthFirstSearch(envireRoot, boost::visitor(FrameLocator(dynamicObject, resultFrameId)));
-            return resultFrameId;
-        }
-
-        envire::core::FrameId DataWidgetWrapper::getParentFrameId(const envire::core::FrameId& frameId) const
-        {
-            envire::core::FrameId resultFrameId;
-            const auto& envireRoot = envireGraph_->vertex("world");
-            envireGraph_->breadthFirstSearch(envireRoot, boost::visitor(ParentFrameLocator(frameId, resultFrameId)));
-            return resultFrameId;
-        }
-
         // @getSubControlCenter: This is essentially copy paste of envire_mars_ode_physics::EnvireOdePhysicsPlugins::getControlCenter
         std::shared_ptr<mars::interfaces::SubControlCenter> DataWidgetWrapper::getSubControlCenter(const envire::core::FrameId& frameId)
         {

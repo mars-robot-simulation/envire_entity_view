@@ -127,8 +127,8 @@ namespace mars
             //  global coordinates
             configmaps::ConfigItem globalCoordinateConfigItem;
             const mars::interfaces::AbsolutePose* absolutePose = getAbsolutePose(childFrameId);
-            globalCoordinateConfigItem[constants::kGlobalPositionName] = ConfigItemHelper::setupFromMarsVector(absolutePose->position); // TODO Change to global
-            globalCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(absolutePose->rotation, true); // TODO Change to global
+            globalCoordinateConfigItem[constants::kGlobalPositionName] = ConfigItemHelper::setupFromMarsVector(absolutePose->position);
+            globalCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(absolutePose->rotation, true);
             map[constants::kGlobalCoordinateGroupName] = globalCoordinateConfigItem;
             //  local coordinates
             configmaps::ConfigItem localCoordinateConfigItem;
@@ -151,9 +151,6 @@ namespace mars
             {
                 handleCoordinateModification(name, value, configMap);
             }
-
-            // Disable until modification is handled in mars
-            dataWidget_->setDisabled(true);
         }
 
         void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap)
@@ -165,10 +162,9 @@ namespace mars
             const std::string positionString = localCoordinatesChanged ? 
                 std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
 
-            // @rotate: Iff rotate, then not translate
+            // @rotate: rotate==!translate
             bool rotate = mars::utils::matchPattern("*rotation/*", name);
 
-            // Handle Rotation conversion
             if(rotate)
             {
                 if (mars::utils::matchPattern("*rotation/euler/*", name))
@@ -219,25 +215,58 @@ namespace mars
                 configMap[coordinateGroup]["rotation"]["quaternion"]["y"],
                 configMap[coordinateGroup]["rotation"]["quaternion"]["z"]
             };
-            const envire::core::Transform newTransform{translation, orientation};
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
-            if(!propagateTransformation(origin, target, newTransform, localCoordinatesChanged, rotate))
+            bool dynamicModificationSuccessful = setTransformDynamic(origin, target, translation, orientation, localCoordinatesChanged, rotate);
+
+            if(!dynamicModificationSuccessful)
             {
-                envireGraph_->setEdgeProperty(origin, target, newTransform);
+                envireGraph_->setEdgeProperty(origin, target, envire::core::Transform{translation, orientation});
             }
+            // else
+            // {
+            //     configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            //     if (localCoordinatesChanged)
+            //     {
+            //         if (translate)
+            //         {
+            //             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"] = 
+            //                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"]) + globalTranslationDifference.x();
+            //             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"] = 
+            //                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"]) + globalTranslationDifference.y();
+            //             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["z"] = 
+            //                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["z"]) + globalTranslationDifference.z();
+            //         }
+            //         else // rotate
+            //         {
+            //             configMap[constants::kGlobalCoordinateGroupName]["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(newGlobalRotation, true);
+            //         }
+            //     }
+            //     else // global coordinates changed
+            //     {
+            //         if (translate)
+            //         {
+            //             const auto localTranslationDifference = parentPose->rotation.inverse() * globalTranslationDifference;
+            //             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"] = 
+            //                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"]) + localTranslationDifference.x();
+            //             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"] = 
+            //                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"]) + localTranslationDifference.y();
+            //             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["z"] = 
+            //                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["z"]) + localTranslationDifference.z();
+            //         }
+            //         else // rotate
+            //         {
+            //             configMap[constants::kLocalCoordinateGroupName]["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(newLocalRotation, true);
+            //         }
+            //     }
+
+            //     dataWidget_->updateConfigMap(*currentNodeName_, configMap);
+            // }
         }
 
-        bool DataWidgetWrapper::propagateTransformation(
-            const envire::core::FrameId& origin, const envire::core::FrameId& target, const envire::core::Transform& newTransform,
-            bool localCoordinatesChanged, bool rotate)
+        bool DataWidgetWrapper::setTransformDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, 
+            const base::Position& newTranslation, const base::Orientation& newRotation, bool local, bool rotate)
         {
-            const bool translate = !rotate;
-            const mars::interfaces::AbsolutePose* globalPose = getAbsolutePose(target);
-            const envire::core::Transform& localTransform = envireGraph_->getEdgeProperty(origin, target);
-            const base::Position oldTranslation = localCoordinatesChanged ? localTransform.transform.translation : globalPose->position;
-            const base::Quaterniond oldRotation = localCoordinatesChanged ? localTransform.transform.orientation : globalPose->rotation;
-
             std::shared_ptr<mars::interfaces::SubControlCenter> subControlCenter = getSubControlCenter(target);
             if (!subControlCenter)
             {
@@ -252,36 +281,83 @@ namespace mars
                 return false;
             }
 
-            const mars::utils::Vector zero{0.0, 0.0, 0.0};
-            mars::utils::Vector position;
-            const auto translationDifference = newTransform.transform.translation - oldTranslation;
+            if (local)
+            {            
+                if (!rotate) // translate
+                {
+                    setLocalTranslationDynamic(origin, target, newTranslation, changedDynamicObject);
+                }
+                else // rotate
+                {
+                    setLocalRotationDynamic(origin, target, newRotation, changedDynamicObject);
+                }
+            }
+            else // global
+            {
+                setGlobalTransformDynamic(origin, target, newTranslation, newRotation, changedDynamicObject, rotate);
+            }
+
+            return true;
+        }
+
+        void DataWidgetWrapper::setLocalTranslationDynamic(
+            const envire::core::FrameId& origin, const envire::core::FrameId& target, 
+            const base::Position& newTranslation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject)
+        {
+            // Calculate translation difference
+            const envire::core::Transform localTransform{envireGraph_->getEdgeProperty(origin, target)};
+            const base::Position& oldTranslation{localTransform.transform.translation};
+            const auto translationDifference = newTranslation - oldTranslation;
             const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
             if (!parentPose)
             {
                 throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
             }
+            const auto globalTranslationDifference = parentPose->rotation * translationDifference;
 
-            /// Local transformation
-            if (localCoordinatesChanged)
+            // Set new position
+            const mars::interfaces::AbsolutePose* const globalPose{getAbsolutePose(target)};
+            changedDynamicObject->setPosition(globalPose->position + globalTranslationDifference);
+
+            // Reset velocities
+            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            changedDynamicObject->setLinearVelocity(zero);
+            changedDynamicObject->setAngularVelocity(zero);
+        }
+
+        void DataWidgetWrapper::setLocalRotationDynamic(
+            const envire::core::FrameId& origin, const envire::core::FrameId& target, 
+            const base::Orientation& newRotation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject)
+        {
+            // Set new rotation
+            const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
+            if (!parentPose)
             {
-                // Transform
-                if (translate)
-                {
-                    changedDynamicObject->setPosition(globalPose->position + parentPose->rotation * translationDifference);
-                }
-                else // rotate
-                {
-                    changedDynamicObject->setRotation(newTransform.transform.orientation * parentPose->rotation);
-                }
-
-                // Reset velocities
-                changedDynamicObject->setLinearVelocity(zero);
-                changedDynamicObject->setAngularVelocity(zero);
-                return true;
+                throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
             }
+            changedDynamicObject->setRotation(newRotation * parentPose->rotation);
 
-            /// Global transformation
-            // set up processing pool
+            // Reset velocities
+            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            changedDynamicObject->setLinearVelocity(zero);
+            changedDynamicObject->setAngularVelocity(zero);
+        }
+
+        void DataWidgetWrapper::setGlobalTransformDynamic(
+            const envire::core::FrameId& origin, const envire::core::FrameId& target, 
+            const base::Position& newTranslation, const base::Orientation& newRotation,
+            std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject, bool rotate)
+        {
+            const mars::interfaces::AbsolutePose* const globalPose{getAbsolutePose(target)};
+            // Calculate translation difference
+            const base::Position& oldTranslation{globalPose->position};
+            const auto globalTranslationDifference = newTranslation - oldTranslation;
+
+            // Calculate rotation change
+            const base::Quaterniond& oldRotation{globalPose->rotation};
+            const auto rotationChange = newRotation * oldRotation.inverse();
+
+            // Set up processing pool
             std::vector<std::shared_ptr<mars::interfaces::DynamicObject>> processingPool;
             processingPool.push_back(changedDynamicObject);
 
@@ -289,19 +365,19 @@ namespace mars
             std::set<std::shared_ptr<mars::interfaces::DynamicObject>> processedObjects;
 
             // Process linked dynamic objects
-            mars::utils::Quaternion rotation;
-            const auto rotationChange = newTransform.transform.orientation * oldRotation.inverse();
+            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            mars::utils::Vector position;
             while(!processingPool.empty())
             {
                 // Get next object
                 std::shared_ptr<mars::interfaces::DynamicObject>& currentObject = processingPool.back();
                 processingPool.pop_back();
 
-                // Transform
-                if (translate)
+                // Set new transformation
+                if (!rotate) // translate
                 {
                     currentObject->getPosition(&position);
-                    currentObject->setPosition(position + translationDifference);
+                    currentObject->setPosition(position + globalTranslationDifference);
                 }
                 else // rotate
                 {
@@ -334,8 +410,6 @@ namespace mars
                     processingPool.push_back(linkedObject);
                 }
             }
-
-            return true;
         }
 
         void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)

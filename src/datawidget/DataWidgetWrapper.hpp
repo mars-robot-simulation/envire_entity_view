@@ -66,7 +66,7 @@ namespace mars
             configmaps::ConfigMap setupConfigMapForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             void modifyForFrame(const std::string& name, const std::string& value);
             void handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap);
-            bool propagateTransformation(const envire::core::FrameId& origin, const envire::core::FrameId& target, const envire::core::Transform& newTransform, bool localCoordinatesChanged = false);
+            bool propagateTransformation(const envire::core::FrameId& origin, const envire::core::FrameId& target, const envire::core::Transform& newTransform, bool localCoordinatesChanged = false, bool rotate = false);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;

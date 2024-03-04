@@ -35,6 +35,7 @@ pkg_check_modules(PKGCONFIG REQUIRED
     envire_core
     envire_base_types
     config_map_gui
+    mars_ode_physics
 )
 
 include_directories(${PKGCONFIG_INCLUDE_DIRS})

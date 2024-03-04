@@ -15,6 +15,8 @@
  */
 #include "DataWidgetWrapper.hpp"
 
+#include <mars_ode_physics/objects/Frame.hpp>
+
 #include <iostream>
 #include <QPushButton>
 
@@ -179,8 +181,11 @@ namespace mars
             const std::string positionString = localCoordinatesChanged ? 
                 std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
 
+            // @rotate: Iff rotate, then not translate
+            bool rotate = mars::utils::matchPattern("*rotation/*", name);
+
             // Handle Rotation conversion
-            if(mars::utils::matchPattern("*rotation/*", name))
+            if(rotate)
             {
                 if (mars::utils::matchPattern("*rotation/euler/*", name))
                 {
@@ -233,7 +238,7 @@ namespace mars
             const envire::core::Transform newTransform{translation, orientation};
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
-            if(!propagateTransformation(origin, target, newTransform, localCoordinatesChanged))
+            if(!propagateTransformation(origin, target, newTransform, localCoordinatesChanged, rotate))
             {
                 envireGraph_->setEdgeProperty(origin, target, newTransform);
             }
@@ -241,8 +246,9 @@ namespace mars
 
         bool DataWidgetWrapper::propagateTransformation(
             const envire::core::FrameId& origin, const envire::core::FrameId& target, const envire::core::Transform& newTransform,
-            bool localCoordinatesChanged)
+            bool localCoordinatesChanged, bool rotate)
         {
+            const bool translate = !rotate;
             const mars::interfaces::AbsolutePose* globalPose = getAbsolutePose(target);
             const envire::core::Transform& localTransform = envireGraph_->getEdgeProperty(origin, target);
             const base::Position oldTranslation = localCoordinatesChanged ? localTransform.transform.translation : globalPose->position;
@@ -255,8 +261,8 @@ namespace mars
                 return false;
             }
 
-            std::shared_ptr<mars::interfaces::DynamicObject> dynamicObject = subControlCenter->physics->getFrame(target);
-            if (!dynamicObject)
+            std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject = subControlCenter->physics->getFrame(target);
+            if (!changedDynamicObject)
             {
                 // The frame has no dynamic object
                 return false;
@@ -265,7 +271,6 @@ namespace mars
             const mars::utils::Vector zero{0.0, 0.0, 0.0};
             mars::utils::Vector position;
             const auto translationDifference = newTransform.transform.translation - oldTranslation;
-            //const auto rotationChange = newTransform.transform.orientation * oldRotation.inverse();
             const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
             if (!parentPose)
             {
@@ -275,40 +280,49 @@ namespace mars
             /// Local transformation
             if (localCoordinatesChanged)
             {
+                // Transform
+                if (translate)
+                {
+                    changedDynamicObject->setPosition(globalPose->position + parentPose->rotation * translationDifference);
+                }
+                else // rotate
+                {
+                    changedDynamicObject->setRotation(newTransform.transform.orientation * parentPose->rotation);
+                }
 
-                dynamicObject->getPosition(&position);
-                dynamicObject->setPosition(position + parentPose->rotation * translationDifference);
-                dynamicObject->setRotation(newTransform.transform.orientation * parentPose->rotation);
-                dynamicObject->setLinearVelocity(zero);
-                dynamicObject->setAngularVelocity(zero);
+                // Reset velocities
+                changedDynamicObject->setLinearVelocity(zero);
+                changedDynamicObject->setAngularVelocity(zero);
                 return true;
             }
 
             /// Global transformation
             // set up processing pool
             std::vector<std::shared_ptr<mars::interfaces::DynamicObject>> processingPool;
-            processingPool.push_back(dynamicObject);
+            processingPool.push_back(changedDynamicObject);
 
             // set up set of already processed objects
             std::set<std::shared_ptr<mars::interfaces::DynamicObject>> processedObjects;
 
-            // 
+            // Process linked dynamic objects
             mars::utils::Quaternion rotation;
+            const auto rotationChange = newTransform.transform.orientation * oldRotation.inverse();
             while(!processingPool.empty())
             {
                 // Get next object
                 std::shared_ptr<mars::interfaces::DynamicObject>& currentObject = processingPool.back();
                 processingPool.pop_back();
 
-                // Set new rotation
-                currentObject->getRotation(&rotation);
-                const mars::utils::Quaternion& newRotation{rotation * oldRotation.inverse() * newTransform.transform.orientation};
-                currentObject->setRotation(newRotation);
-
-                // Set new position
-                currentObject->getPosition(&position);
-                // TODO: Consider new rotation...
-                currentObject->setPosition(position + translationDifference);
+                // Transform
+                if (translate)
+                {
+                    currentObject->getPosition(&position);
+                    currentObject->setPosition(position + translationDifference);
+                }
+                else // rotate
+                {
+                    reinterpret_cast<mars::ode_physics::Frame*>(currentObject.get())->rotateAtPoint(globalPose->position, rotationChange, false);
+                }
 
                 // Reset velocities
                 currentObject->setLinearVelocity(zero);

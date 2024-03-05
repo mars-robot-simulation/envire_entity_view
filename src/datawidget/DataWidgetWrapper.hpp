@@ -75,8 +75,9 @@ namespace mars
             // item related
             void setupDataWidgetForItem(
                 const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, 
-                std::type_index itemType, boost::uuids::uuid itemUUID);
+                boost::uuids::uuid itemUUID);
             configmaps::ConfigMap setupConfigMapForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType);
+            void modifyForItem(const std::string& name, std::string& value, std::type_index itemType);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;
@@ -84,6 +85,7 @@ namespace mars
             QPushButton* refreshValuesButton_;
             boost::optional<NodeType> currentNodeType_;
             boost::optional<std::string> currentNodeName_;
+            boost::optional<std::type_index> currentItemType_;
             envire::core::ItemBase::Ptr currentItemPtr_;
         private slots:
             void slotSelectedItem(

@@ -170,11 +170,15 @@ namespace mars
         }
 
         void DataWidgetWrapper::setupDataWidgetForItem(
-            const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType, boost::uuids::uuid itemUUID)
+            const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, boost::uuids::uuid itemUUID)
         {
-            currentItemPtr_ = getItem(childFrameId, itemType, itemUUID);
+            currentItemPtr_ = getItem(childFrameId, *currentItemType_, itemUUID);
             dataWidget_->setEnabled(true);
-            configmaps::ConfigMap map = setupConfigMapForItem(childFrameId, parentFrameId, itemType);
+            dataWidget_->setEditPattern(std::vector<std::string>{
+                "../" + *currentNodeName_ + "/velocity*"
+            });
+
+            configmaps::ConfigMap map = setupConfigMapForItem(childFrameId, parentFrameId, *currentItemType_);
             dataWidget_->setConfigMap(*currentNodeName_, map);
         }
 
@@ -193,6 +197,31 @@ namespace mars
 
             return map;
         }
+
+        void DataWidgetWrapper::modifyForItem(const std::string& name, std::string& value, std::type_index itemType)
+        {
+            if (itemType == std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)))
+            {
+                mars::interfaces::JointInterfaceItem jointInterfaceItem = 
+                    reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
+
+                if (mars::utils::matchPattern("*/velocity", name))
+                {
+                    if (name[name.length()] == '2')
+                    {
+                        jointInterfaceItem.jointInterface->setVelocity2(std::stod(value));
+                    }
+                    else
+                    {
+                        jointInterfaceItem.jointInterface->setVelocity(std::stod(value));
+                    }
+                }
+                else if (mars::utils::matchPattern("*/velocity2/", name))
+                {
+                }
+            }
+        }
+
 
         void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap)
         {
@@ -449,6 +478,7 @@ namespace mars
         {
             currentNodeType_ = nodeType;
             currentNodeName_ = boost::none;
+            currentItemType_ = boost::none;
             currentItemPtr_ = nullptr;
             dataWidget_->setDisabled(true);
             refreshValuesButton_->setDisabled(true);
@@ -478,7 +508,8 @@ namespace mars
                     assert(itemUUID.has_value());
                     assert(itemType.has_value());
                     currentNodeName_ = boost::uuids::to_string(*itemUUID);
-                    setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemType, *itemUUID);
+                    currentItemType_ = itemType;
+                    setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemUUID);
                     debugText += " (item node)";
                     break;
                 default:
@@ -493,12 +524,19 @@ namespace mars
             {
                 throw std::logic_error("slotValueChanged called with no node selected.");
             }
+            if (!currentItemType_.has_value())
+            {
+                throw std::logic_error("slotValueChanged called with no item type set.");
+            }
             std::cout << "slotValueChanged called; name: " << name << ", value: " << value << std::endl;
             
             switch(*currentNodeType_)
             {
                 case NodeType::kFrameNode:
                     modifyForFrame(name, value);
+                    break;
+                case NodeType::kItemNode:
+                    modifyForItem(name, value, *currentItemType_);
                     break;
                 default:
                     throw std::logic_error("value changed not implemented for node type " + static_cast<int>(*currentNodeType_));

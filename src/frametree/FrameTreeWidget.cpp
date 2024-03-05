@@ -32,7 +32,7 @@ namespace mars
             frameTreeView_->setExpanded(frameTreeModel_->index(0,0,QModelIndex{}), true);
 
             QObject::connect(updateViewButton_, SIGNAL(clicked()), frameTreeModel_, SLOT(slotRebuildTree()));
-            QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString, QString, NodeType)), this, SLOT(slotSelectedItem(QString, QString, NodeType)));
+            QObject::connect(frameTreeView_, SIGNAL(signalSelectedItem(QString, QString, NodeType, boost::optional<boost::uuids::uuid>)), this, SLOT(slotSelectedItem(QString, QString, NodeType, boost::optional<boost::uuids::uuid>)));
 
             QVBoxLayout* layout = new QVBoxLayout(this);
             layout->addWidget(frameTreeView_);
@@ -40,9 +40,9 @@ namespace mars
             setLayout(layout);
         }
 
-        void FrameTreeWidget::slotSelectedItem(const QString frameId, const QString parentFrameId, NodeType nodeType)
+        void FrameTreeWidget::slotSelectedItem(const QString frameId, const QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID)
         {
-            emit signalSelectedItem(frameId, parentFrameId, nodeType);
+            emit signalSelectedItem(frameId, parentFrameId, nodeType, itemUUID);
         }
     } // end namespace entity_view
 } // end namespace mars

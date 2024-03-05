@@ -59,15 +59,19 @@ namespace mars
             mars::interfaces::AbsolutePose* getAbsolutePose(const envire::core::FrameId& frameId);
             std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
 
+            // frame related
             void setupDataWidgetForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             configmaps::ConfigMap setupConfigMapForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
-            
             void modifyForFrame(const std::string& name, const std::string& value);
+            // graph transformations
             void handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap);
             bool setTransformDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& newTranslation, const base::Orientation& newRotation, bool local, bool rotate);
             void setLocalTranslationDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& newTranslation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject);
             void setLocalRotationDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Orientation& newRotation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject);
             void setGlobalTransformDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& newTranslation, const base::Orientation& newRotation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject, bool rotate);
+
+            // item related
+            void setupDataWidgetForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;
@@ -75,7 +79,7 @@ namespace mars
             boost::optional<NodeType> currentNodeType_;
             boost::optional<std::string> currentNodeName_;
         private slots:
-            void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType);
+            void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID);
             // @slotValueChanged: Will be triggered when DataWidget::valueChanged(std::string, std::string) is emitted
             void slotValueChanged(std::string name, std::string value);
 

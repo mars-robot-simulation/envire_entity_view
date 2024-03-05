@@ -402,17 +402,20 @@ namespace mars
             dataWidget_->updateConfigMap(*currentNodeName_, configMap);
         }
 
-        void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)
+        void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID)
         {
             currentNodeType_ = nodeType;
             currentNodeName_ = frameId.toStdString();
             dataWidget_->setDisabled(true);
-            
+
+            const envire::core::FrameId currentNodeFrameId{*currentNodeName_};
+            const envire::core::FrameId parentNodeFrameId{parentFrameId.toStdString()};
+
             std::string debugText = *currentNodeName_;
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
-                    setupDataWidgetForFrame(envire::core::FrameId{*currentNodeName_}, envire::core::FrameId{parentFrameId.toStdString()});
+                    setupDataWidgetForFrame(currentNodeFrameId, parentNodeFrameId);
                     debugText += " (frame node)";
                     break;
                 case NodeType::kChildrenGroupNode:

@@ -101,7 +101,7 @@ namespace mars
             childrenGroupNode_(nullptr),
             itemGroupNode_(nullptr),
             itemType_(itemType),
-            itemUuid_(itemUuid)
+            itemUUID_(itemUuid)
         {
             switch (nodeType)
             {
@@ -114,7 +114,7 @@ namespace mars
                 break;
             case NodeType::kItemNode:
                 assert(itemType_.has_value());
-                assert(itemUuid_.has_value());
+                assert(itemUUID_.has_value());
                 break;
             default:
                 break;
@@ -220,7 +220,7 @@ namespace mars
                     break;
                 case NodeType::kItemNode:
                     // TODO: Prettier name
-                    name = boost::uuids::to_string(*itemUuid_);
+                    name = boost::uuids::to_string(*itemUUID_);
                     break;
                 default:
                     throw std::logic_error("Not implemented yet");
@@ -261,6 +261,16 @@ namespace mars
         bool FrameTreeNode::isFrame() const
         {
             return getNodeType() == NodeType::kFrameNode;
+        }
+
+        boost::optional<boost::uuids::uuid> FrameTreeNode::getItemUUID() const
+        {
+            if (getNodeType() != NodeType::kItemNode)
+            {
+                return boost::none;
+            }
+
+            return itemUUID_;
         }
 
         void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph)

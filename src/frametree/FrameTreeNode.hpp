@@ -61,6 +61,7 @@ namespace mars
             boost::optional<const envire::core::FrameId&> getParentFrameId() const;
             NodeType getNodeType() const;
             bool isFrame() const;
+            boost::optional<boost::uuids::uuid> getItemUUID() const;
         private:
             void addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph);
             void addItemNodes(const envire::core::EnvireGraph& envireGraph);
@@ -75,7 +76,7 @@ namespace mars
 
             // kItemNode details
             boost::optional<std::type_index> itemType_;
-            boost::optional<boost::uuids::uuid> itemUuid_;
+            boost::optional<boost::uuids::uuid> itemUUID_;
         };
     } // end namespace entity_view
 } // end namespace mars

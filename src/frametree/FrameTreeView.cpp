@@ -43,7 +43,8 @@ namespace mars
             boost::optional<const envire::core::FrameId&> parentNodeFrameId = selectedNode->getParentFrameId();
             const QString parentFrameId = parentNodeFrameId.has_value() ? QString::fromStdString(static_cast<std::string>(*parentNodeFrameId)) : QString{frameId};
             NodeType nodeType = selectedNode->getNodeType();
-            emit signalSelectedItem(frameId, parentFrameId, nodeType);
+            const boost::optional<boost::uuids::uuid> itemUUID{selectedNode->getItemUUID()};
+            emit signalSelectedItem(frameId, parentFrameId, nodeType, itemUUID);
         }
     } // end namespace entity_view
 } // end namespace mars

@@ -263,6 +263,17 @@ namespace mars
             return getNodeType() == NodeType::kFrameNode;
         }
 
+        boost::optional<std::type_index> FrameTreeNode::getItemType() const
+        {
+            NodeType nodeType{getNodeType()};
+            if (nodeType != NodeType::kItemNode && nodeType != NodeType::kItemTypeGroupNode)
+            {
+                return boost::none;
+            }
+
+            return itemType_;
+        }
+
         boost::optional<boost::uuids::uuid> FrameTreeNode::getItemUUID() const
         {
             if (getNodeType() != NodeType::kItemNode)

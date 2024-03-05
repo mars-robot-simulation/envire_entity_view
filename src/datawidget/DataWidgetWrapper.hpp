@@ -56,6 +56,8 @@ namespace mars
             DataWidgetWrapper(DataWidgetWrapper&&) = delete;
             void operator=(DataWidgetWrapper&&) = delete;
         private:
+            // Getter
+            std::pair<std::type_index, envire::core::ItemBase::Ptr> getTypedItem(const envire::core::FrameId& frameId, boost::uuids::uuid itemUUID);
             mars::interfaces::AbsolutePose* getAbsolutePose(const envire::core::FrameId& frameId);
             std::shared_ptr<mars::interfaces::SubControlCenter> getSubControlCenter(const envire::core::FrameId& frameId);
 
@@ -71,7 +73,9 @@ namespace mars
             void setGlobalTransformDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& newTranslation, const base::Orientation& newRotation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject, bool rotate);
 
             // item related
-            void setupDataWidgetForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
+            void setupDataWidgetForItem(
+                const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, 
+                std::type_index itemType, boost::uuids::uuid itemUUID);
 
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;
@@ -79,7 +83,9 @@ namespace mars
             boost::optional<NodeType> currentNodeType_;
             boost::optional<std::string> currentNodeName_;
         private slots:
-            void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID);
+            void slotSelectedItem(
+                QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType, 
+                boost::optional<boost::uuids::uuid> itemUUID);
             // @slotValueChanged: Will be triggered when DataWidget::valueChanged(std::string, std::string) is emitted
             void slotValueChanged(std::string name, std::string value);
 

@@ -34,8 +34,8 @@ namespace mars
             dataWidgetWrapper_(new DataWidgetWrapper{this, controlCenter})
         {
             QObject::connect(
-                frameTreeWidget_, SIGNAL(signalSelectedItem(QString, QString, NodeType, boost::optional<boost::uuids::uuid>)), 
-                dataWidgetWrapper_, SLOT(slotSelectedItem(QString, QString, NodeType, boost::optional<boost::uuids::uuid>)));
+                frameTreeWidget_, SIGNAL(signalSelectedItem(QString, QString, NodeType, boost::optional<std::type_index>, boost::optional<boost::uuids::uuid>)), 
+                dataWidgetWrapper_, SLOT(slotSelectedItem(QString, QString, NodeType, boost::optional<std::type_index>, boost::optional<boost::uuids::uuid>)));
 
             QSplitter* splitter = new QSplitter(this);
             splitter->addWidget(frameTreeWidget_);

@@ -40,10 +40,14 @@ namespace mars
             QPushButton* updateViewButton_;
 
         signals:
-            void signalSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID);
+            void signalSelectedItem(
+                QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType,
+                boost::optional<boost::uuids::uuid> itemUUID);
 
         private slots:
-            void slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID);
+            void slotSelectedItem(
+                QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType,
+                boost::optional<boost::uuids::uuid> itemUUID);
         };
     } // end namespace entity_view
 } // end namespace mars

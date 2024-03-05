@@ -52,6 +52,11 @@ namespace mars
             setLayout(layout);
         }
 
+        std::pair<std::type_index, envire::core::ItemBase::Ptr> DataWidgetWrapper::getTypedItem(const envire::core::FrameId& frameId, boost::uuids::uuid itemUUID)
+        {
+            return std::make_pair(std::type_index(typeid(int)), nullptr);
+        }
+
         // @getAbsolutePose: This is essentially copy paste of mars::envire_mars_graphics::EnvireMarsGraphics::itemAdded
         mars::interfaces::AbsolutePose* DataWidgetWrapper::getAbsolutePose(const envire::core::FrameId& frameId)
         {
@@ -151,6 +156,12 @@ namespace mars
             {
                 handleCoordinateModification(name, value, configMap);
             }
+        }
+
+        void DataWidgetWrapper::setupDataWidgetForItem(
+            const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType, boost::uuids::uuid itemUUID)
+        {
+            std::pair<std::type_index, envire::core::ItemBase::Ptr> typedItem = getTypedItem(childFrameId, itemUUID);
         }
 
         void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap)
@@ -402,7 +413,9 @@ namespace mars
             dataWidget_->updateConfigMap(*currentNodeName_, configMap);
         }
 
-        void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID)
+        void DataWidgetWrapper::slotSelectedItem(
+            QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType, 
+            boost::optional<boost::uuids::uuid> itemUUID)
         {
             currentNodeType_ = nodeType;
             currentNodeName_ = frameId.toStdString();
@@ -428,6 +441,9 @@ namespace mars
                     debugText += " (item type group node)";
                     break;
                 case NodeType::kItemNode:
+                    assert(itemUUID.has_value());
+                    assert(itemType.has_value());
+                    setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemType, *itemUUID);
                     debugText += " (item node)";
                     break;
                 default:

@@ -61,6 +61,7 @@ namespace mars
             boost::optional<const envire::core::FrameId&> getParentFrameId() const;
             NodeType getNodeType() const;
             bool isFrame() const;
+            boost::optional<std::type_index> getItemType() const;
             boost::optional<boost::uuids::uuid> getItemUUID() const;
         private:
             void addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph);

@@ -32,7 +32,9 @@ namespace mars
             void setModel(QAbstractItemModel* model);
 
         signals:
-            void signalSelectedItem(const QString& frameId, const QString& parentFrameId, NodeType nodeType, boost::optional<boost::uuids::uuid> itemUUID);
+            void signalSelectedItem(
+                const QString& frameId, const QString& parentFrameId, NodeType nodeType, 
+                boost::optional<std::type_index> itemType, boost::optional<boost::uuids::uuid> itemUUID);
 
         private slots:
             void emitSelectedItem();

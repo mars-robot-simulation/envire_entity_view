@@ -10,6 +10,8 @@
 #include <configmaps/ConfigData.h>
 #include <base/Pose.hpp>
 
+// mars interfaces
+#include <mars_interfaces/sim/JointInterface.h>
 
 namespace mars
 {
@@ -24,6 +26,9 @@ namespace mars
             // Rotations
             static configmaps::ConfigItem setupFromMarsQuaternion(const mars::utils::Quaternion& value, bool addEulerRotation = false);
             static configmaps::ConfigItem setupFromBaseQuaterniond(const base::Quaterniond& value, bool addEulerRotation = false);
+
+            // Mars interfaces
+            static configmaps::ConfigMap setupFromMarsJointInterfaceItem(const mars::interfaces::JointInterfaceItem& jointInterfaceItem);
         };
     } // end namespace entity_view
 } // end namespace mars

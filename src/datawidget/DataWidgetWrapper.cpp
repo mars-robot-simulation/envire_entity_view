@@ -16,6 +16,7 @@
 #include "DataWidgetWrapper.hpp"
 
 #include <mars_ode_physics/objects/Frame.hpp>
+#include <mars_interfaces/sim/JointInterface.h>
 
 #include <iostream>
 #include <QPushButton>
@@ -38,7 +39,8 @@ namespace mars
             controlCenter_(controlCenter),
             dataWidget_(new mars::config_map_gui::DataWidget{this, nullptr, true}),
             currentNodeType_(boost::none),
-            currentNodeName_(boost::none)
+            currentNodeName_(boost::none),
+            currentItemPtr_(nullptr)
         {
             QPushButton* refreshValuesButton = new QPushButton(this);
             refreshValuesButton->setText("Refresh values");
@@ -52,9 +54,18 @@ namespace mars
             setLayout(layout);
         }
 
-        std::pair<std::type_index, envire::core::ItemBase::Ptr> DataWidgetWrapper::getTypedItem(const envire::core::FrameId& frameId, boost::uuids::uuid itemUUID)
+        envire::core::ItemBase::Ptr DataWidgetWrapper::getItem(const envire::core::FrameId& frameId, std::type_index itemType, boost::uuids::uuid itemUUID)
         {
-            return std::make_pair(std::type_index(typeid(int)), nullptr);
+            const envire::core::Frame::ItemList& itemsForType{envireGraph_->getItems(frameId, itemType)};
+            for(auto& item : itemsForType)
+            {
+                if (item->getID() == itemUUID)
+                {
+                    return item;
+                }
+            }
+
+            return nullptr;
         }
 
         // @getAbsolutePose: This is essentially copy paste of mars::envire_mars_graphics::EnvireMarsGraphics::itemAdded
@@ -161,7 +172,26 @@ namespace mars
         void DataWidgetWrapper::setupDataWidgetForItem(
             const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType, boost::uuids::uuid itemUUID)
         {
-            std::pair<std::type_index, envire::core::ItemBase::Ptr> typedItem = getTypedItem(childFrameId, itemUUID);
+            currentItemPtr_ = getItem(childFrameId, itemType, itemUUID);
+            dataWidget_->setEnabled(true);
+            configmaps::ConfigMap map = setupConfigMapForItem(childFrameId, parentFrameId, itemType);
+            dataWidget_->setConfigMap(*currentNodeName_, map);
+        }
+
+        configmaps::ConfigMap DataWidgetWrapper::setupConfigMapForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType)
+        {
+            configmaps::ConfigMap map;
+            //  frameIds
+            map["frameID"] = static_cast<std::string>(childFrameId);
+            std::cout << itemType.name() << std::endl;
+            if (itemType == std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)))
+            {
+                mars::interfaces::JointInterfaceItem jointInterfaceItem = 
+                    reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
+                map.append(ConfigItemHelper::setupFromMarsJointInterfaceItem(jointInterfaceItem));
+            }
+
+            return map;
         }
 
         void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap)
@@ -419,6 +449,7 @@ namespace mars
         {
             currentNodeType_ = nodeType;
             currentNodeName_ = frameId.toStdString();
+            currentItemPtr_ = nullptr;
             dataWidget_->setDisabled(true);
 
             const envire::core::FrameId currentNodeFrameId{*currentNodeName_};

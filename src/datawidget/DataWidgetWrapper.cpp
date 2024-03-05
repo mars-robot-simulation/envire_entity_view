@@ -223,45 +223,6 @@ namespace mars
             {
                 envireGraph_->setEdgeProperty(origin, target, envire::core::Transform{translation, orientation});
             }
-            // else
-            // {
-            //     configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
-            //     if (localCoordinatesChanged)
-            //     {
-            //         if (translate)
-            //         {
-            //             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"] = 
-            //                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"]) + globalTranslationDifference.x();
-            //             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"] = 
-            //                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"]) + globalTranslationDifference.y();
-            //             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["z"] = 
-            //                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["z"]) + globalTranslationDifference.z();
-            //         }
-            //         else // rotate
-            //         {
-            //             configMap[constants::kGlobalCoordinateGroupName]["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(newGlobalRotation, true);
-            //         }
-            //     }
-            //     else // global coordinates changed
-            //     {
-            //         if (translate)
-            //         {
-            //             const auto localTranslationDifference = parentPose->rotation.inverse() * globalTranslationDifference;
-            //             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"] = 
-            //                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"]) + localTranslationDifference.x();
-            //             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"] = 
-            //                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"]) + localTranslationDifference.y();
-            //             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["z"] = 
-            //                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["z"]) + localTranslationDifference.z();
-            //         }
-            //         else // rotate
-            //         {
-            //             configMap[constants::kLocalCoordinateGroupName]["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(newLocalRotation, true);
-            //         }
-            //     }
-
-            //     dataWidget_->updateConfigMap(*currentNodeName_, configMap);
-            // }
         }
 
         bool DataWidgetWrapper::setTransformDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, 
@@ -323,6 +284,16 @@ namespace mars
             const mars::utils::Vector zero{0.0, 0.0, 0.0};
             changedDynamicObject->setLinearVelocity(zero);
             changedDynamicObject->setAngularVelocity(zero);
+
+            // update config map
+            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"] = 
+                double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"]) + globalTranslationDifference.x();
+            configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"] = 
+                double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"]) + globalTranslationDifference.y();
+            configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["z"] = 
+                double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["z"]) + globalTranslationDifference.z();
+            dataWidget_->updateConfigMap(*currentNodeName_, configMap);
         }
 
         void DataWidgetWrapper::setLocalRotationDynamic(
@@ -335,12 +306,18 @@ namespace mars
             {
                 throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
             }
-            changedDynamicObject->setRotation(newRotation * parentPose->rotation);
+            const auto newGlobalRotation = newRotation * parentPose->rotation;
+            changedDynamicObject->setRotation(newGlobalRotation);
 
             // Reset velocities
             const mars::utils::Vector zero{0.0, 0.0, 0.0};
             changedDynamicObject->setLinearVelocity(zero);
             changedDynamicObject->setAngularVelocity(zero);
+
+            // update config map
+            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            configMap[constants::kGlobalCoordinateGroupName]["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(newGlobalRotation, true);
+            dataWidget_->updateConfigMap(*currentNodeName_, configMap);
         }
 
         void DataWidgetWrapper::setGlobalTransformDynamic(
@@ -410,6 +387,19 @@ namespace mars
                     processingPool.push_back(linkedObject);
                 }
             }
+
+            // update config map
+            const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
+            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+
+            const auto localTranslationDifference = parentPose->rotation.inverse() * globalTranslationDifference;
+            configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"] = 
+                double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"]) + localTranslationDifference.x();
+            configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"] = 
+                double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"]) + localTranslationDifference.y();
+            configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["z"] = 
+                double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["z"]) + localTranslationDifference.z();
+            dataWidget_->updateConfigMap(*currentNodeName_, configMap);
         }
 
         void DataWidgetWrapper::slotSelectedItem(QString frameId, QString parentFrameId, NodeType nodeType)
@@ -464,6 +454,11 @@ namespace mars
 
         void DataWidgetWrapper::slotRefreshValues()
         {
+            if (!dataWidget_->isEnabled())
+            {
+                return;
+            }
+
             configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};

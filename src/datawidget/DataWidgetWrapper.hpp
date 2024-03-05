@@ -81,6 +81,7 @@ namespace mars
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;
             mars::config_map_gui::DataWidget* dataWidget_;
+            QPushButton* refreshValuesButton_;
             boost::optional<NodeType> currentNodeType_;
             boost::optional<std::string> currentNodeName_;
             envire::core::ItemBase::Ptr currentItemPtr_;

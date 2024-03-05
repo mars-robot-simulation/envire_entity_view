@@ -38,18 +38,18 @@ namespace mars
             envireGraph_(mars::interfaces::ControlCenter::envireGraph),
             controlCenter_(controlCenter),
             dataWidget_(new mars::config_map_gui::DataWidget{this, nullptr, true}),
+            refreshValuesButton_(new QPushButton(this)),
             currentNodeType_(boost::none),
             currentNodeName_(boost::none),
             currentItemPtr_(nullptr)
         {
-            QPushButton* refreshValuesButton = new QPushButton(this);
-            refreshValuesButton->setText("Refresh values");
-            QObject::connect(refreshValuesButton, SIGNAL(released()), this, SLOT(slotRefreshValues()));
+            refreshValuesButton_->setText("Refresh values");
+            QObject::connect(refreshValuesButton_, SIGNAL(released()), this, SLOT(slotRefreshValues()));
 
             QObject::connect(dataWidget_, SIGNAL(valueChanged(std::string, std::string)), this, SLOT(slotValueChanged(std::string, std::string)));
             dataWidget_->setDisabled(true);
             QVBoxLayout* layout = new QVBoxLayout{this};
-            layout->addWidget(refreshValuesButton);
+            layout->addWidget(refreshValuesButton_);
             layout->addWidget(dataWidget_);
             setLayout(layout);
         }
@@ -448,17 +448,20 @@ namespace mars
             boost::optional<boost::uuids::uuid> itemUUID)
         {
             currentNodeType_ = nodeType;
-            currentNodeName_ = frameId.toStdString();
+            currentNodeName_ = boost::none;
             currentItemPtr_ = nullptr;
             dataWidget_->setDisabled(true);
+            refreshValuesButton_->setDisabled(true);
 
-            const envire::core::FrameId currentNodeFrameId{*currentNodeName_};
+            const envire::core::FrameId currentNodeFrameId{frameId.toStdString()};
             const envire::core::FrameId parentNodeFrameId{parentFrameId.toStdString()};
 
-            std::string debugText = *currentNodeName_;
+            std::string debugText{currentNodeFrameId};
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
+                    refreshValuesButton_->setEnabled(true);
+                    currentNodeName_ = frameId.toStdString();
                     setupDataWidgetForFrame(currentNodeFrameId, parentNodeFrameId);
                     debugText += " (frame node)";
                     break;
@@ -474,6 +477,7 @@ namespace mars
                 case NodeType::kItemNode:
                     assert(itemUUID.has_value());
                     assert(itemType.has_value());
+                    currentNodeName_ = boost::uuids::to_string(*itemUUID);
                     setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemType, *itemUUID);
                     debugText += " (item node)";
                     break;
@@ -504,7 +508,7 @@ namespace mars
 
         void DataWidgetWrapper::slotRefreshValues()
         {
-            if (!dataWidget_->isEnabled())
+            if (!dataWidget_->isEnabled() || !currentNodeName_.has_value() || !currentNodeType_.has_value())
             {
                 return;
             }
@@ -512,9 +516,17 @@ namespace mars
             configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
             const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
             const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
-            configMap = setupConfigMapForFrame(target, origin);
-            dataWidget_->updateConfigMap(*currentNodeName_, configMap);
-            dataWidget_->setEnabled(true);
+
+            switch(*currentNodeType_)
+            {
+                case NodeType::kFrameNode:
+                    configMap = setupConfigMapForFrame(target, origin);
+                    dataWidget_->updateConfigMap(*currentNodeName_, configMap);
+                    dataWidget_->setEnabled(true);
+                    break;
+                default:
+                    throw std::logic_error("Not implemented");
+            }
         }
     } // end namespace entity_view
 } // end namespace mars

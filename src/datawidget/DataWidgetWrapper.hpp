@@ -8,6 +8,7 @@
 
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QPushButton>
 
 #include <mars/config_map_gui/DataWidget.h>
 #include <mars/cfg_manager/CFGManagerInterface.h>
@@ -56,6 +57,7 @@ namespace mars
             DataWidgetWrapper(DataWidgetWrapper&&) = delete;
             void operator=(DataWidgetWrapper&&) = delete;
         private:
+            /// methods
             // Getter
             envire::core::ItemBase::Ptr getItem(const envire::core::FrameId& frameId, std::type_index itemType, boost::uuids::uuid itemUUID);
             mars::interfaces::AbsolutePose* getAbsolutePose(const envire::core::FrameId& frameId);
@@ -65,7 +67,7 @@ namespace mars
             void setupDataWidgetForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             configmaps::ConfigMap setupConfigMapForFrame(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId);
             void modifyForFrame(const std::string& name, const std::string& value);
-            // graph transformations
+            // graph transformations (should be factored out)
             void handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap);
             bool setTransformDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& newTranslation, const base::Orientation& newRotation, bool local, bool rotate);
             void setLocalTranslationDynamic(const envire::core::FrameId& origin, const envire::core::FrameId& target, const base::Position& newTranslation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject);
@@ -79,10 +81,16 @@ namespace mars
             configmaps::ConfigMap setupConfigMapForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType);
             void modifyForItem(const std::string& name, std::string& value, std::type_index itemType);
 
+            /// members
+            // data interfaces
             std::shared_ptr<envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;
+
+            // gui components
             mars::config_map_gui::DataWidget* dataWidget_;
             QPushButton* refreshValuesButton_;
+
+            // current gui state
             boost::optional<NodeType> currentNodeType_;
             boost::optional<std::string> currentNodeName_;
             boost::optional<std::type_index> currentItemType_;

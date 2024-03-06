@@ -19,7 +19,8 @@
 #include <mars_interfaces/sim/JointInterface.h>
 
 #include <iostream>
-#include <QPushButton>
+
+#include "ItemModifier.hpp"
 
 namespace mars
 {
@@ -174,9 +175,7 @@ namespace mars
         {
             currentItemPtr_ = getItem(childFrameId, *currentItemType_, itemUUID);
             dataWidget_->setEnabled(true);
-            dataWidget_->setEditPattern(std::vector<std::string>{
-                "../" + *currentNodeName_ + "/velocity*"
-            });
+
 
             configmaps::ConfigMap map = setupConfigMapForItem(childFrameId, parentFrameId, *currentItemType_);
             dataWidget_->setConfigMap(*currentNodeName_, map);
@@ -190,6 +189,15 @@ namespace mars
             std::cout << itemType.name() << std::endl;
             if (itemType == std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)))
             {
+                dataWidget_->setEditPattern(std::vector<std::string>{
+                    "../" + *currentNodeName_ + "/anchor/*",
+                    "../" + *currentNodeName_ + "/axis/*",
+                    "../" + *currentNodeName_ + "/axis2/*",
+                    "../" + *currentNodeName_ + "/velocity*",
+                    //"../" + *currentNodeName_ + "/torque*",
+                    "../" + *currentNodeName_ + "/*stop*",
+                    "../" + *currentNodeName_ + "/cfm"
+                });
                 mars::interfaces::JointInterfaceItem jointInterfaceItem = 
                     reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
                 map.append(ConfigItemHelper::setupFromMarsJointInterfaceItem(jointInterfaceItem));
@@ -200,25 +208,13 @@ namespace mars
 
         void DataWidgetWrapper::modifyForItem(const std::string& name, std::string& value, std::type_index itemType)
         {
+            configmaps::ConfigMap configMap{dataWidget_->getConfigMap()};
             if (itemType == std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)))
             {
                 mars::interfaces::JointInterfaceItem jointInterfaceItem = 
                     reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
 
-                if (mars::utils::matchPattern("*/velocity", name))
-                {
-                    if (name[name.length()] == '2')
-                    {
-                        jointInterfaceItem.jointInterface->setVelocity2(std::stod(value));
-                    }
-                    else
-                    {
-                        jointInterfaceItem.jointInterface->setVelocity(std::stod(value));
-                    }
-                }
-                else if (mars::utils::matchPattern("*/velocity2/", name))
-                {
-                }
+                ItemModifier::modifyJointInterfaceItem(configMap, name, value, jointInterfaceItem);
             }
         }
 

@@ -470,7 +470,7 @@ namespace mars
 
         void DataWidgetWrapper::slotSelectedItem(
             QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType, 
-            boost::optional<boost::uuids::uuid> itemUUID)
+            boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName)
         {
             currentNodeType_ = nodeType;
             currentNodeName_ = boost::none;
@@ -503,7 +503,8 @@ namespace mars
                 case NodeType::kItemNode:
                     assert(itemUUID.has_value());
                     assert(itemType.has_value());
-                    currentNodeName_ = boost::uuids::to_string(*itemUUID);
+                    assert(itemName.has_value());
+                    currentNodeName_ = *itemName;
                     currentItemType_ = itemType;
                     setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemUUID);
                     debugText += " (item node)";

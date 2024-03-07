@@ -45,7 +45,8 @@ namespace mars
             NodeType nodeType = selectedNode->getNodeType();
             const boost::optional<std::type_index> itemType{selectedNode->getItemType()};
             const boost::optional<boost::uuids::uuid> itemUUID{selectedNode->getItemUUID()};
-            emit signalSelectedItem(frameId, parentFrameId, nodeType, itemType, itemUUID);
+            const boost::optional<std::string> itemName{selectedNode->getItemName()};
+            emit signalSelectedItem(frameId, parentFrameId, nodeType, itemType, itemUUID, itemName);
         }
     } // end namespace entity_view
 } // end namespace mars

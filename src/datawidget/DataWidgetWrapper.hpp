@@ -98,7 +98,7 @@ namespace mars
         private slots:
             void slotSelectedItem(
                 QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType, 
-                boost::optional<boost::uuids::uuid> itemUUID);
+                boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName);
             // @slotValueChanged: Will be triggered when DataWidget::valueChanged(std::string, std::string) is emitted
             void slotValueChanged(std::string name, std::string value);
 

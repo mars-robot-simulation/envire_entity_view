@@ -42,12 +42,12 @@ namespace mars
         signals:
             void signalSelectedItem(
                 QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType,
-                boost::optional<boost::uuids::uuid> itemUUID);
+                boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName);
 
         private slots:
             void slotSelectedItem(
                 QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType,
-                boost::optional<boost::uuids::uuid> itemUUID);
+                boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName);
         };
     } // end namespace entity_view
 } // end namespace mars

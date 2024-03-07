@@ -94,14 +94,16 @@ namespace mars
                 const envire::core::EnvireGraph& envireGraph, 
                 NodeType nodeType,
                 boost::optional<std::type_index> itemType,
-                boost::optional<boost::uuids::uuid> itemUuid) :
+                boost::optional<boost::uuids::uuid> itemUuid,
+                boost::optional<std::string> itemName) :
             nodeType_(nodeType),
             frameId_(frameId),
             parent_(nullptr),
             childrenGroupNode_(nullptr),
             itemGroupNode_(nullptr),
             itemType_(itemType),
-            itemUUID_(itemUuid)
+            itemUUID_(itemUuid),
+            itemName_(itemName)
         {
             switch (nodeType)
             {
@@ -214,13 +216,12 @@ namespace mars
                     catch(...)
                     {
                         // TODO: Add log warning for missing type name
-                        name = std::string(itemType_->name());
+                        name = std::string{itemType_->name()};
                     }
                     name += " (" + std::to_string(childrenCount()) + ")";
                     break;
                 case NodeType::kItemNode:
-                    // TODO: Prettier name
-                    name = boost::uuids::to_string(*itemUUID_);
+                    name = *getItemName();
                     break;
                 default:
                     throw std::logic_error("Not implemented yet");
@@ -284,6 +285,16 @@ namespace mars
             return itemUUID_;
         }
 
+        boost::optional<std::string> FrameTreeNode::getItemName() const
+        {
+            if (getNodeType() != NodeType::kItemNode)
+            {
+                return boost::none;
+            }
+
+            return itemName_.has_value() ? *itemName_ : boost::uuids::to_string(*itemUUID_);
+        }
+
         void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph)
         {
             itemGroupNode_ = new FrameTreeNode{frameId, envireGraph, NodeType::kItemGroupNode};
@@ -307,8 +318,10 @@ namespace mars
                 const envire::core::Frame::ItemList& items = envireGraph.getItems(frameId_, itemType);
                 for (const auto& item : items)
                 {
+                    // TODO std::string itemName{magicMethodToDeduceNameForItem(item)};
+                    boost::optional<std::string> itemName{boost::none};
                     itemTypeGroupNode->appendChild(
-                        new FrameTreeNode{frameId_, envireGraph, NodeType::kItemNode, itemType, item->getID()});
+                        new FrameTreeNode{frameId_, envireGraph, NodeType::kItemNode, itemType, item->getID(), itemName});
                 }
             }
         }

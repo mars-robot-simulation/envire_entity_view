@@ -36,7 +36,8 @@ namespace mars
                 const envire::core::EnvireGraph& envireGraph,
                 NodeType nodeType,
                 boost::optional<std::type_index> itemType = boost::none,
-                boost::optional<boost::uuids::uuid> itemUuid = boost::none);
+                boost::optional<boost::uuids::uuid> itemUuid = boost::none,
+                boost::optional<std::string> itemName = boost::none);
             ~FrameTreeNode();
 
             // --- rule of five ---
@@ -63,6 +64,7 @@ namespace mars
             bool isFrame() const;
             boost::optional<std::type_index> getItemType() const;
             boost::optional<boost::uuids::uuid> getItemUUID() const;
+            boost::optional<std::string> getItemName() const;
         private:
             void addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph);
             void addItemNodes(const envire::core::EnvireGraph& envireGraph);
@@ -78,6 +80,7 @@ namespace mars
             // kItemNode details
             boost::optional<std::type_index> itemType_;
             boost::optional<boost::uuids::uuid> itemUUID_;
+            boost::optional<std::string> itemName_;
         };
     } // end namespace entity_view
 } // end namespace mars

@@ -33,8 +33,12 @@ namespace mars
 
             QObject::connect(updateViewButton_, SIGNAL(clicked()), frameTreeModel_, SLOT(slotRebuildTree()));
             QObject::connect(
-                frameTreeView_, SIGNAL(signalSelectedItem(QString, QString, NodeType, boost::optional<std::type_index>, boost::optional<boost::uuids::uuid>)), 
-                this, SLOT(slotSelectedItem(QString, QString, NodeType, boost::optional<std::type_index>, boost::optional<boost::uuids::uuid>)));
+                frameTreeView_, SIGNAL(signalSelectedItem(
+                    QString, QString, NodeType, boost::optional<std::type_index>, 
+                    boost::optional<boost::uuids::uuid>, boost::optional<std::string>)), 
+                this, SLOT(slotSelectedItem(
+                    QString, QString, NodeType, boost::optional<std::type_index>, 
+                    boost::optional<boost::uuids::uuid>, boost::optional<std::string>)));
 
             QVBoxLayout* layout = new QVBoxLayout(this);
             layout->addWidget(frameTreeView_);
@@ -44,9 +48,9 @@ namespace mars
 
         void FrameTreeWidget::slotSelectedItem(
             const QString frameId, const QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType,
-            boost::optional<boost::uuids::uuid> itemUUID)
+            boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName)
         {
-            emit signalSelectedItem(frameId, parentFrameId, nodeType, itemType, itemUUID);
+            emit signalSelectedItem(frameId, parentFrameId, nodeType, itemType, itemUUID, itemName);
         }
     } // end namespace entity_view
 } // end namespace mars

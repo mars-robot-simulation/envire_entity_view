@@ -186,20 +186,15 @@ namespace mars
             configmaps::ConfigMap map;
             //  frameIds
             map["frameID"] = static_cast<std::string>(childFrameId);
-            std::cout << itemType.name() << std::endl;
             if (itemType == std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)))
             {
-                dataWidget_->setEditPattern(std::vector<std::string>{
-                    "../" + *currentNodeName_ + "/anchor/*",
-                    "../" + *currentNodeName_ + "/axis/*",
-                    "../" + *currentNodeName_ + "/axis2/*",
-                    "../" + *currentNodeName_ + "/velocity*",
-                    //"../" + *currentNodeName_ + "/torque*",
-                    "../" + *currentNodeName_ + "/*stop*",
-                    "../" + *currentNodeName_ + "/cfm"
-                });
                 mars::interfaces::JointInterfaceItem jointInterfaceItem = 
                     reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
+                // Ideal solution
+                // dataWidget_->setEditPattern(jointInterfaceItem->getEditPattern());
+                // map.append(jointInterfaceItem->getConfigMap());
+                
+                // Placeholder
                 map.append(ConfigItemHelper::setupFromMarsJointInterfaceItem(jointInterfaceItem));
             }
 

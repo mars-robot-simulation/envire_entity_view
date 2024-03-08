@@ -26,7 +26,7 @@ namespace mars
             kItemNode = 50
         };
 
-        extern const std::unordered_map<std::type_index, std::string> kItemTypeNames;
+        extern const std::unordered_map<std::type_index, const std::string> kItemTypeNames;
 
         class FrameTreeNode
         {

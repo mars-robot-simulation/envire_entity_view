@@ -55,38 +55,38 @@ namespace mars
 {
     namespace entity_view
     {
-        const std::unordered_map<std::type_index, std::string> kItemTypeNames = 
+        const std::unordered_map<std::type_index, const std::string> kItemTypeNames = 
         {
             // envire base types
-            {std::type_index(typeid(envire::core::Item<envire::base_types::Link>)), "Link (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::Inertial>)), "Inertial (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::World>)), "World (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Box>)), "Geometry Box (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Capsule>)), "Geometry Capsule (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Cylinder>)), "Geometry Cylinder (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Material>)), "Geometry Material (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Mesh>)), "Geometry Mesh (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Plane>)), "Geometry Plane (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::geometry::Sphere>)), "Geometry Sphere (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::joints::Continuous>)), "Joint Continuous (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::joints::Fixed>)), "Joint Fixed (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::joints::Revolute>)), "Joint Revolute (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::joints::Prismatic>)), "Joint Prismatic (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::motors::DC>)), "Motor DC (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::motors::DirectEffort>)), "Motor Direct Effort (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::motors::PID>)), "Motor PID (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::sensors::CameraSensor>)), "Sensor Camera (EnviRe)"},
-            {std::type_index(typeid(envire::core::Item<envire::base_types::sensors::RaySensor>)), "Sensor Ray Sensor (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::Link>)}, "Link (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::Inertial>)}, "Inertial (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::World>)}, "World (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Box>)}, "Geometry Box (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Capsule>)}, "Geometry Capsule (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Cylinder>)}, "Geometry Cylinder (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Material>)}, "Geometry Material (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Mesh>)}, "Geometry Mesh (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Plane>)}, "Geometry Plane (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::geometry::Sphere>)}, "Geometry Sphere (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::joints::Continuous>)}, "Joint Continuous (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::joints::Fixed>)}, "Joint Fixed (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::joints::Revolute>)}, "Joint Revolute (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::joints::Prismatic>)}, "Joint Prismatic (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::motors::DC>)}, "Motor DC (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::motors::DirectEffort>)}, "Motor Direct Effort (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::motors::PID>)}, "Motor PID (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::sensors::CameraSensor>)}, "Sensor Camera (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::base_types::sensors::RaySensor>)}, "Sensor Ray Sensor (EnviRe)"},
             // mars core
-            {std::type_index(typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)), "SimMotor"},
+            {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)}, "SimMotor"},
             // mars ode collisions
-            {std::type_index(typeid(envire::core::Item<std::shared_ptr<mars::ode_collision::Object>>)), "Collision Object"},
+            {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::ode_collision::Object>>)}, "Collision Object"},
             // mars interfaces
-            {std::type_index(typeid(envire::core::Item<mars::interfaces::AbsolutePose>)), "Absolute Pose"},
-            {std::type_index(typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)), "Collision Interface Item"},
-            {std::type_index(typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)), "Sub Control Center"},
-            {std::type_index(typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)), "Dynamic Object Item"},
-            {std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)), "Joint Interface Item"}
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::AbsolutePose>)}, "Absolute Pose"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)}, "Collision Interface Item"},
+            {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)}, "Sub Control Center"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)}, "Dynamic Object Item"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint Interface Item"}
         };
 
         FrameTreeNode::FrameTreeNode(
@@ -292,7 +292,17 @@ namespace mars
                 return boost::none;
             }
 
-            return itemName_.has_value() ? *itemName_ : boost::uuids::to_string(*itemUUID_);
+            std::string typePrefix;
+            try 
+            {
+                typePrefix = kItemTypeNames.at(*itemType_);
+            }
+            catch(...)
+            {
+                // TODO: Add log warning for missing type name
+            }
+
+            return itemName_.has_value() ? typePrefix + " " + *itemName_ : boost::uuids::to_string(*itemUUID_);
         }
 
         void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph)
@@ -309,19 +319,15 @@ namespace mars
             const std::vector<std::type_index>& itemTypes = envireGraph.getItemTypes(frameId_);
             for (const auto& itemType : itemTypes)
             {
-                // Add group node for type
-                FrameTreeNode* itemTypeGroupNode = 
-                    new FrameTreeNode{frameId_, envireGraph, NodeType::kItemTypeGroupNode, itemType};
-                itemGroupNode_->appendChild(itemTypeGroupNode);
-
                 // Add items for current type as children of new item type group node
                 const envire::core::Frame::ItemList& items = envireGraph.getItems(frameId_, itemType);
+                int localItemIndex = 1;
                 for (const auto& item : items)
                 {
-                    // TODO std::string itemName{magicMethodToDeduceNameForItem(item)};
-                    boost::optional<std::string> itemName{boost::none};
-                    itemTypeGroupNode->appendChild(
+                    boost::optional<std::string> itemName = std::string{"#"}+std::to_string(localItemIndex);
+                    itemGroupNode_->appendChild(
                         new FrameTreeNode{frameId_, envireGraph, NodeType::kItemNode, itemType, item->getID(), itemName});
+                    ++localItemIndex;
                 }
             }
         }

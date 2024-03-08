@@ -16,7 +16,10 @@
 #include "DataWidgetWrapper.hpp"
 
 #include <mars_ode_physics/objects/Frame.hpp>
+
+#include <mars_interfaces/sim/CollisionInterface.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
+
 
 #include <iostream>
 
@@ -184,18 +187,44 @@ namespace mars
         configmaps::ConfigMap DataWidgetWrapper::setupConfigMapForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType)
         {
             configmaps::ConfigMap map;
+
             //  frameIds
             map["frameID"] = static_cast<std::string>(childFrameId);
-            if (itemType == std::type_index(typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)))
+            const std::string editPatternBasePath = std::string{"../"} + *currentNodeName_ + std::string{"/"};
+            if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)})
             {
-                mars::interfaces::JointInterfaceItem jointInterfaceItem = 
+                const mars::interfaces::JointInterfaceItem dataItem =
                     reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
-                // Ideal solution
-                // dataWidget_->setEditPattern(jointInterfaceItem->getEditPattern());
-                // map.append(jointInterfaceItem->getConfigMap());
-                
-                // Placeholder
-                map.append(ConfigItemHelper::setupFromMarsJointInterfaceItem(jointInterfaceItem));
+                dataWidget_->setEditPattern(dataItem.jointInterface->getEditPattern(editPatternBasePath));
+                map.append(dataItem.jointInterface->getConfigMap());
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)})
+            {
+                const mars::interfaces::CollisionInterfaceItem dataItem =
+                    reinterpret_cast<envire::core::Item<mars::interfaces::CollisionInterfaceItem>*>(currentItemPtr_.get())->getData();
+                dataWidget_->setEditPattern(dataItem.collisionInterface->getEditPattern(editPatternBasePath));
+                map.append(dataItem.collisionInterface->getConfigMap());
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)})
+            {
+                const std::shared_ptr<mars::interfaces::SubControlCenter> dataItem = 
+                    reinterpret_cast<envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>*>(currentItemPtr_.get())->getData();
+                dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
+                map.append(dataItem->getConfigMap());
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::AbsolutePose>)})
+            {
+                const mars::interfaces::AbsolutePose dataItem = 
+                    reinterpret_cast<envire::core::Item<mars::interfaces::AbsolutePose>*>(currentItemPtr_.get())->getData();
+                dataWidget_->setEditPattern(dataItem.getEditPattern(editPatternBasePath));
+                map.append(dataItem.getConfigMap());
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)})
+            {
+                const mars::interfaces::DynamicObjectItem dataItem = 
+                    reinterpret_cast<envire::core::Item<mars::interfaces::DynamicObjectItem>*>(currentItemPtr_.get())->getData();
+                dataWidget_->setEditPattern(dataItem.dynamicObject->getEditPattern(editPatternBasePath));
+                map.append(dataItem.dynamicObject->getConfigMap());
             }
 
             return map;

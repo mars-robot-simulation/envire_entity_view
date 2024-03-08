@@ -292,17 +292,7 @@ namespace mars
                 return boost::none;
             }
 
-            std::string typePrefix;
-            try 
-            {
-                typePrefix = kItemTypeNames.at(*itemType_);
-            }
-            catch(...)
-            {
-                // TODO: Add log warning for missing type name
-            }
-
-            return itemName_.has_value() ? typePrefix + " " + *itemName_ : boost::uuids::to_string(*itemUUID_);
+            return itemName_.has_value() ? *itemName_ : boost::uuids::to_string(*itemUUID_);
         }
 
         void FrameTreeNode::addFrameSubNodes(const envire::core::FrameId& frameId, const envire::core::EnvireGraph& envireGraph)
@@ -319,15 +309,26 @@ namespace mars
             const std::vector<std::type_index>& itemTypes = envireGraph.getItemTypes(frameId_);
             for (const auto& itemType : itemTypes)
             {
-                // Add items for current type as children of new item type group node
+                // Try to prepare item type name
+                boost::optional<std::string> itemTypeName;
+                try 
+                {
+                    itemTypeName = kItemTypeNames.at(itemType);
+                }
+                catch(...)
+                {
+                    itemTypeName = boost::none;
+                }
+
+                // Add items for current type as children item group node
                 const envire::core::Frame::ItemList& items = envireGraph.getItems(frameId_, itemType);
-                int localItemIndex = 1;
+                int localItemCounter = 1;
                 for (const auto& item : items)
                 {
-                    boost::optional<std::string> itemName = std::string{"#"}+std::to_string(localItemIndex);
+                    boost::optional<std::string> itemName = itemTypeName.has_value() ? boost::optional<std::string>{*itemTypeName + std::string{" #"} + std::to_string(localItemCounter)} : boost::none;
                     itemGroupNode_->appendChild(
                         new FrameTreeNode{frameId_, envireGraph, NodeType::kItemNode, itemType, item->getID(), itemName});
-                    ++localItemIndex;
+                    ++localItemCounter;
                 }
             }
         }

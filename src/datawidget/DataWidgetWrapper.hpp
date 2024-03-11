@@ -80,6 +80,18 @@ namespace mars
                 boost::uuids::uuid itemUUID);
             configmaps::ConfigMap setupConfigMapForItem(const envire::core::FrameId& childFrameId, const envire::core::FrameId& parentFrameId, std::type_index itemType);
             void modifyForItem(const std::string& name, std::string& value, std::type_index itemType);
+            template <class T>
+            bool tryAppendingConfigMapForEnvireBaseType(const std::type_index& itemType, configmaps::ConfigMap& map)
+            {
+                if (itemType == std::type_index{typeid(envire::core::Item<T>)})
+                {
+                    T dataItem = reinterpret_cast<envire::core::Item<T>*>(currentItemPtr_.get())->getData();
+                    map.append(dataItem.getFullConfigMap());
+                    return true;
+                }
+
+                return false;
+            }
 
             /// members
             // data interfaces

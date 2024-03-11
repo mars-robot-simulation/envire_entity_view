@@ -19,6 +19,7 @@
 
 #include <mars_interfaces/sim/CollisionInterface.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
+#include <mars_core/SimMotor.hpp>
 // envire base types
 #include <envire_base_types/Link.hpp>
 #include <envire_base_types/Inertial.hpp>
@@ -246,6 +247,13 @@ namespace mars
                 dataWidget_->setEditPattern(dataItem.dynamicObject->getEditPattern(editPatternBasePath));
                 map.append(dataItem.dynamicObject->getConfigMap());
             }
+            else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)})
+            {
+                const std::shared_ptr<mars::core::SimMotor> dataItem = 
+                    reinterpret_cast<envire::core::Item<std::shared_ptr<mars::core::SimMotor>>*>(currentItemPtr_.get())->getData();
+                dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
+                map.append(dataItem->getConfigMap());
+            }
             // envire_base_types
             else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::Inertial>(itemType, map)) {}
             else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::Link>(itemType, map)) {}
@@ -283,6 +291,12 @@ namespace mars
                 mars::interfaces::JointInterfaceItem jointInterfaceItem = 
                     reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
                 jointInterfaceItem.jointInterface->edit(name, value);
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)})
+            {
+                std::shared_ptr<mars::core::SimMotor> dataItem = 
+                    reinterpret_cast<envire::core::Item<std::shared_ptr<mars::core::SimMotor>>*>(currentItemPtr_.get())->getData();
+                dataItem->edit(name, value);
             }
         }
 

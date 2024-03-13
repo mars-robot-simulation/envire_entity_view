@@ -7,8 +7,8 @@
 #pragma once
 
 
-#include <mars/main_gui/BaseWidget.h>
-#include <mars/cfg_manager/CFGManagerInterface.h>
+#include <main_gui/BaseWidget.h>
+#include <cfg_manager/CFGManagerInterface.h>
 #include <mars_interfaces/Logging.hpp>
 
 #include "frametree/FrameTreeWidget.hpp"

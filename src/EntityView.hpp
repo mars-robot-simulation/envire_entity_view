@@ -8,7 +8,7 @@
 #pragma once
 
 #include <lib_manager/LibManager.hpp>
-#include <mars/cfg_manager/CFGManagerInterface.h>
+#include <cfg_manager/CFGManagerInterface.h>
 #include <mars/main_gui/GuiInterface.h>
 
 #include <mars_interfaces/sim/MarsPluginTemplateGUI.h>

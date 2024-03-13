@@ -11,7 +11,7 @@
 #include <QPushButton>
 
 #include <mars/config_map_gui/DataWidget.h>
-#include <mars/cfg_manager/CFGManagerInterface.h>
+#include <cfg_manager/CFGManagerInterface.h>
 
 #include <envire_core/graph/EnvireGraph.hpp>
 #include <envire_core/items/Item.hpp>

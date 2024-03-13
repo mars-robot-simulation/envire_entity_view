@@ -5,13 +5,9 @@
  */
 
 /* Conventions:
- *   - the includes should be defined in the header file
- *   - atomic variables should use snake_case
- *   - instances of classes should use camelCase
- *   - method names are camelCase
  *   - always use braces
  *   - braces start in new line
- *   - indent with four tabs
+ *   - indent with four spaces
  */
 #include "FrameTreeView.hpp"
 #include "FrameTreeNode.hpp"

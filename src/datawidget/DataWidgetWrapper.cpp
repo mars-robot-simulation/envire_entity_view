@@ -163,14 +163,14 @@ namespace mars
             //  global coordinates
             configmaps::ConfigItem globalCoordinateConfigItem;
             const mars::interfaces::AbsolutePose* absolutePose = getAbsolutePose(childFrameId);
-            globalCoordinateConfigItem[constants::kGlobalPositionName] = ConfigItemHelper::setupFromMarsVector(absolutePose->position);
-            globalCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(absolutePose->rotation, true);
+            globalCoordinateConfigItem[constants::kGlobalPositionName] = mars::utils::vectorToConfigItem(absolutePose->position);
+            globalCoordinateConfigItem["rotation"] = mars::utils::quaternionToConfigItem(absolutePose->rotation, true);
             map[constants::kGlobalCoordinateGroupName] = globalCoordinateConfigItem;
             //  local coordinates
             configmaps::ConfigItem localCoordinateConfigItem;
             const envire::core::Transform& transformation = envireGraph_->getTransform(parentFrameId, childFrameId);
-            localCoordinateConfigItem[constants::kLocalPositionName] = ConfigItemHelper::setupFromBaseVector3d(transformation.transform.translation); 
-            localCoordinateConfigItem["rotation"] = ConfigItemHelper::setupFromBaseQuaterniond(transformation.transform.orientation, true);
+            localCoordinateConfigItem[constants::kLocalPositionName] = mars::utils::vectorToConfigItem(transformation.transform.translation); 
+            localCoordinateConfigItem["rotation"] = mars::utils::quaternionToConfigItem(transformation.transform.orientation, true);
             map[constants::kLocalCoordinateGroupName] = localCoordinateConfigItem;
 
             return map;
@@ -460,7 +460,7 @@ namespace mars
 
             // update config map
             configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
-            configMap[constants::kGlobalCoordinateGroupName]["rotation"] = ConfigItemHelper::setupFromMarsQuaternion(newGlobalRotation, true);
+            configMap[constants::kGlobalCoordinateGroupName]["rotation"] = mars::utils::quaternionToConfigItem(newGlobalRotation, true);
             dataWidget_->updateConfigMap(*currentNodeName_, configMap);
         }
 
@@ -599,10 +599,7 @@ namespace mars
             {
                 throw std::logic_error("slotValueChanged called with no node selected.");
             }
-            if (!currentItemType_.has_value())
-            {
-                throw std::logic_error("slotValueChanged called with no item type set.");
-            }
+
             std::cout << "slotValueChanged called; name: " << name << ", value: " << value << std::endl;
             
             switch(*currentNodeType_)
@@ -611,6 +608,10 @@ namespace mars
                     modifyForFrame(name, value);
                     break;
                 case NodeType::kItemNode:
+                    if (!currentItemType_.has_value())
+                    {
+                        throw std::logic_error("slotValueChanged called to change an item with no item type set.");
+                    }
                     modifyForItem(name, value, *currentItemType_);
                     break;
                 default:

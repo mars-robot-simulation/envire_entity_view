@@ -29,7 +29,6 @@
 #include <configmaps/ConfigData.h>
 
 #include "frametree/FrameTreeNode.hpp" // NodeType
-#include "ConfigItemHelper.hpp"
 
 
 namespace mars

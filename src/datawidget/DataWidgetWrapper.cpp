@@ -38,6 +38,7 @@
 #include <envire_base_types/sensors/RaySensor.hpp>
 
 #include <iostream>
+#include <mars_utils/misc.h>
 
 #include "ItemModifier.hpp"
 
@@ -247,8 +248,7 @@ namespace mars
             {
                 const std::shared_ptr<mars::core::SimMotor> dataItem = 
                     reinterpret_cast<envire::core::Item<std::shared_ptr<mars::core::SimMotor>>*>(currentItemPtr_.get())->getData();
-                // TODO: Reenable after DataWidget uses more strict version of mars::utils::matchPattern
-                // dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
+                dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
                 map.append(dataItem->getConfigMap());
             }
             // envire_base_types

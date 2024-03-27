@@ -28,13 +28,14 @@ CMAKE_USE_FULL_RPATH("${CMAKE_INSTALL_PREFIX}/lib")
 
 #Get linker and compiler flags from pkg-config
 pkg_check_modules(PKGCONFIG REQUIRED
-    lib_manager
-    mars_interfaces
-    mars_utils
-    configmaps
     envire_core
     envire_base_types
+    lib_manager
+    configmaps
     config_map_gui
+    mars_utils
+    mars_interfaces
+    mars_core
     mars_ode_physics
 )
 

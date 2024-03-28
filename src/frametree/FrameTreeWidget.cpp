@@ -11,6 +11,9 @@
  */
 #include "FrameTreeWidget.hpp"
 
+#ifndef SIM_CENTER_FRAME_NAME
+#define SIM_CENTER_FRAME_NAME "world"
+#endif
 
 namespace mars
 {
@@ -19,7 +22,7 @@ namespace mars
         FrameTreeWidget::FrameTreeWidget(QWidget* parent) :
             QWidget(parent),
             frameTreeView_(new FrameTreeView{this}),
-            frameTreeModel_(new FrameTreeModel{envire::core::FrameId{"world"}, this}),
+            frameTreeModel_(new FrameTreeModel{envire::core::FrameId{SIM_CENTER_FRAME_NAME}, this}),
             updateViewButton_(new QPushButton{"Update view", this})
         {
             frameTreeView_->setHeaderHidden(true);

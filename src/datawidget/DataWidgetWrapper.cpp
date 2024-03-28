@@ -11,11 +11,15 @@
  */
 #include "DataWidgetWrapper.hpp"
 
-#include <mars_ode_physics/objects/Frame.hpp>
+// managers
+#include <mars_core/MotorManager.hpp>
 
+// mars types
+#include <mars_ode_physics/objects/Frame.hpp>
 #include <mars_interfaces/sim/CollisionInterface.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
 #include <mars_core/SimMotor.hpp>
+
 // envire base types
 #include <envire_base_types/Link.hpp>
 #include <envire_base_types/Inertial.hpp>
@@ -293,10 +297,10 @@ namespace mars
             {
                 std::shared_ptr<mars::core::SimMotor> dataItem = 
                     reinterpret_cast<envire::core::Item<std::shared_ptr<mars::core::SimMotor>>*>(currentItemPtr_.get())->getData();
-                dataItem->edit(name, value);
+                const auto motorID = controlCenter_->motors->getID(dataItem->getName());
+                controlCenter_->motors->edit(motorID, name, value);
             }
         }
-
 
         void DataWidgetWrapper::handleCoordinateModification(const std::string& name, const std::string& value, configmaps::ConfigMap& configMap)
         {
@@ -586,7 +590,7 @@ namespace mars
                     currentNodeName_ = *itemName;
                     currentItemType_ = itemType;
                     setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemUUID);
-                    debugText += " (item node)";
+                    debugText += " (item node); UUID: " + boost::uuids::to_string(*itemUUID);
                     break;
                 default:
                     debugText += " (other node)";

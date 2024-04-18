@@ -45,6 +45,7 @@
 #include <mars_interfaces/sim/ControlCenter.h>
 #include <mars_interfaces/sim/DynamicObject.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
+#include <mars_interfaces/sensor_bases.h>
 
 
 namespace mars
@@ -82,7 +83,8 @@ namespace mars
             {std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)}, "Collision Interface Item"},
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)}, "Sub Control Center"},
             {std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)}, "Dynamic Object Item"},
-            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint Interface Item"}
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint Interface Item"},
+            {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>)}, "Base Sensor"}
         };
 
         FrameTreeNode::FrameTreeNode(

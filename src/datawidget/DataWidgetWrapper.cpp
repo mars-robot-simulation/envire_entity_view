@@ -18,6 +18,7 @@
 #include <mars_ode_physics/objects/Frame.hpp>
 #include <mars_interfaces/sim/CollisionInterface.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
+#include <mars_interfaces/sensor_bases.h>
 #include <mars_core/SimMotor.hpp>
 
 // envire base types
@@ -216,42 +217,49 @@ namespace mars
             if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)})
             {
                 const mars::interfaces::JointInterfaceItem dataItem =
-                    reinterpret_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>*>(currentItemPtr_.get())->getData();
+                    boost::dynamic_pointer_cast<envire::core::Item<mars::interfaces::JointInterfaceItem>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem.jointInterface->getEditPattern(editPatternBasePath));
                 map.append(dataItem.jointInterface->getConfigMap());
             }
             else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)})
             {
                 const mars::interfaces::CollisionInterfaceItem dataItem =
-                    reinterpret_cast<envire::core::Item<mars::interfaces::CollisionInterfaceItem>*>(currentItemPtr_.get())->getData();
+                    boost::dynamic_pointer_cast<envire::core::Item<mars::interfaces::CollisionInterfaceItem>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem.collisionInterface->getEditPattern(editPatternBasePath));
                 map.append(dataItem.collisionInterface->getConfigMap());
             }
             else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)})
             {
                 const std::shared_ptr<mars::interfaces::SubControlCenter> dataItem = 
-                    reinterpret_cast<envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>*>(currentItemPtr_.get())->getData();
+                    boost::dynamic_pointer_cast<envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
                 map.append(dataItem->getConfigMap());
             }
             else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::AbsolutePose>)})
             {
                 const mars::interfaces::AbsolutePose dataItem = 
-                    reinterpret_cast<envire::core::Item<mars::interfaces::AbsolutePose>*>(currentItemPtr_.get())->getData();
+                    boost::dynamic_pointer_cast<envire::core::Item<mars::interfaces::AbsolutePose>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem.getEditPattern(editPatternBasePath));
                 map.append(dataItem.getConfigMap());
             }
             else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)})
             {
                 const mars::interfaces::DynamicObjectItem dataItem = 
-                    reinterpret_cast<envire::core::Item<mars::interfaces::DynamicObjectItem>*>(currentItemPtr_.get())->getData();
+                    boost::dynamic_pointer_cast<envire::core::Item<mars::interfaces::DynamicObjectItem>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem.dynamicObject->getEditPattern(editPatternBasePath));
                 map.append(dataItem.dynamicObject->getConfigMap());
             }
             else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)})
             {
                 const std::shared_ptr<mars::core::SimMotor> dataItem = 
-                    reinterpret_cast<envire::core::Item<std::shared_ptr<mars::core::SimMotor>>*>(currentItemPtr_.get())->getData();
+                    boost::dynamic_pointer_cast<envire::core::Item<std::shared_ptr<mars::core::SimMotor>>>(currentItemPtr_)->getData();
+                dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
+                map.append(dataItem->getConfigMap());
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>)})
+            {
+                const std::shared_ptr<mars::interfaces::BaseSensor> dataItem = 
+                    boost::dynamic_pointer_cast<envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
                 map.append(dataItem->getConfigMap());
             }

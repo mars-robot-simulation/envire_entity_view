@@ -4,16 +4,10 @@
  *
  */
 
-/* Conventions:
- *   - always use braces
- *   - braces start in new line
- *   - indent with four spaces
- */
 #include "FrameTreeWidget.hpp"
 
-#ifndef SIM_CENTER_FRAME_NAME
-#define SIM_CENTER_FRAME_NAME "world"
-#endif
+#include <mars_interfaces/MARSDefs.h>
+
 
 namespace mars
 {

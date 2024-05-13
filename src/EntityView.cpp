@@ -38,15 +38,18 @@ namespace mars
             if(mainGui_)
             {
                 libManager->releaseLibrary(mainGui_->getLibName());
+                mainGui_ = nullptr;
             }
             if(cfg_)
             {
                 libManager->releaseLibrary(cfg_->getLibName());
+                cfg_ = nullptr;
             }
 
             if(entityViewWidget_)
             {
                 delete entityViewWidget_;
+                entityViewWidget_ = nullptr;
             }
         }
 

@@ -61,13 +61,13 @@ namespace mars
 
         DataWidgetWrapper::DataWidgetWrapper(QWidget* parent, mars::interfaces::ControlCenter* const controlCenter) :
             QWidget(parent),
-            envireGraph_(mars::interfaces::ControlCenter::envireGraph),
-            controlCenter_(controlCenter),
-            dataWidget_(new mars::config_map_gui::DataWidget{this, nullptr, true}),
-            refreshValuesButton_(new QPushButton(this)),
-            currentNodeType_(boost::none),
-            currentNodeName_(boost::none),
-            currentItemPtr_(nullptr)
+            envireGraph_{mars::interfaces::ControlCenter::envireGraph},
+            controlCenter_{controlCenter},
+            dataWidget_{new mars::config_map_gui::DataWidget{this, nullptr, true}},
+            refreshValuesButton_{new QPushButton{this}},
+            currentNodeType_{boost::none},
+            currentNodeName_{boost::none},
+            currentItemPtr_{nullptr}
         {
             refreshValuesButton_->setText("Refresh values");
             QObject::connect(refreshValuesButton_, SIGNAL(released()), this, SLOT(slotRefreshValues()));
@@ -169,8 +169,8 @@ namespace mars
             //  global coordinates
             configmaps::ConfigItem globalCoordinateConfigItem;
             const mars::interfaces::AbsolutePose* absolutePose = getAbsolutePose(childFrameId);
-            globalCoordinateConfigItem[constants::kGlobalPositionName] = mars::utils::vectorToConfigItem(absolutePose->position);
-            globalCoordinateConfigItem["rotation"] = mars::utils::quaternionToConfigItem(absolutePose->rotation, true);
+            globalCoordinateConfigItem[constants::kGlobalPositionName] = mars::utils::vectorToConfigItem(absolutePose->getPosition());
+            globalCoordinateConfigItem["rotation"] = mars::utils::quaternionToConfigItem(absolutePose->getRotation(), true);
             map[constants::kGlobalCoordinateGroupName] = globalCoordinateConfigItem;
             //  local coordinates
             configmaps::ConfigItem localCoordinateConfigItem;
@@ -184,10 +184,7 @@ namespace mars
 
         void DataWidgetWrapper::modifyForFrame(const std::string& name, const std::string& value)
         {
-            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
-            const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
-            const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
-
+            auto configMap = dataWidget_->getConfigMap();
             if (mars::utils::matchPattern(std::string{"*/"} + constants::kLocalCoordinateGroupName + "/", name) ||
                 mars::utils::matchPattern(std::string{"*/"} + constants::kGlobalCoordinateGroupName + "/", name))
             {
@@ -333,9 +330,8 @@ namespace mars
                         configMap[coordinateGroup]["rotation"]["euler"]["beta"],
                         configMap[coordinateGroup]["rotation"]["euler"]["gamma"]
                     };
-                    mars::utils::Quaternion quaternion = mars::utils::eulerToQuaternion(eulerRotation);
-                    configmaps::ConfigItem quaternionConfigItem;
-                    mars::utils::quaternionToConfigItem(&quaternionConfigItem, &quaternion);
+                    auto quaternion = mars::utils::eulerToQuaternion(eulerRotation);
+                    auto quaternionConfigItem = mars::utils::quaternionToConfigItem(quaternion);
                     configMap[coordinateGroup]["rotation"]["quaternion"].updateMap(quaternionConfigItem);
                 }
                 else
@@ -348,7 +344,7 @@ namespace mars
                         configMap[coordinateGroup]["rotation"]["quaternion"]["y"],
                         configMap[coordinateGroup]["rotation"]["quaternion"]["z"]
                     };
-                    mars::utils::sRotation eulerRotation = mars::utils::quaternionTosRotation(quaternion);
+                    auto eulerRotation = mars::utils::quaternionTosRotation(quaternion);
                     configmaps::ConfigItem eulerConfigItem;
                     eulerConfigItem["alpha"] = eulerRotation.alpha;
                     eulerConfigItem["beta"]  = eulerRotation.beta;
@@ -423,27 +419,27 @@ namespace mars
             const base::Position& newTranslation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject)
         {
             // Calculate translation difference
-            const envire::core::Transform localTransform{envireGraph_->getEdgeProperty(origin, target)};
-            const base::Position& oldTranslation{localTransform.transform.translation};
+            const auto& localTransform = envireGraph_->getEdgeProperty(origin, target);
+            const auto& oldTranslation = localTransform.transform.translation;
             const auto translationDifference = newTranslation - oldTranslation;
-            const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
+            const auto* const parentPose = getAbsolutePose(origin);
             if (!parentPose)
             {
                 throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
             }
-            const auto globalTranslationDifference = parentPose->rotation * translationDifference;
+            const auto globalTranslationDifference = parentPose->getRotation() * translationDifference;
 
             // Set new position
-            const mars::interfaces::AbsolutePose* const globalPose{getAbsolutePose(target)};
-            changedDynamicObject->setPosition(globalPose->position + globalTranslationDifference);
+            const auto* const globalPose = getAbsolutePose(target);
+            changedDynamicObject->setPosition(globalPose->getPosition() + globalTranslationDifference);
 
             // Reset velocities
-            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            const auto zero = mars::utils::Vector{0.0, 0.0, 0.0};
             changedDynamicObject->setLinearVelocity(zero);
             changedDynamicObject->setAngularVelocity(zero);
 
             // update config map
-            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            auto configMap = dataWidget_->getConfigMap();
             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"] = 
                 double(configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["x"]) + globalTranslationDifference.x();
             configMap[constants::kGlobalCoordinateGroupName][constants::kGlobalPositionName]["y"] = 
@@ -458,12 +454,12 @@ namespace mars
             const base::Orientation& newRotation, std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject)
         {
             // Set new rotation
-            const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
+            const auto* const parentPose = getAbsolutePose(origin);
             if (!parentPose)
             {
                 throw std::logic_error("Implementation of calculation of parents rotation if parent has no absolute pose missing.");
             }
-            const auto newGlobalRotation = newRotation * parentPose->rotation;
+            const auto newGlobalRotation = newRotation * parentPose->getRotation();
             changedDynamicObject->setRotation(newGlobalRotation);
 
             // Reset velocities
@@ -482,13 +478,13 @@ namespace mars
             const base::Position& newTranslation, const base::Orientation& newRotation,
             std::shared_ptr<mars::interfaces::DynamicObject> changedDynamicObject, bool rotate)
         {
-            const mars::interfaces::AbsolutePose* const globalPose{getAbsolutePose(target)};
+            const auto* const globalPose = getAbsolutePose(target);
             // Calculate translation difference
-            const base::Position& oldTranslation{globalPose->position};
+            const auto& oldTranslation = globalPose->getPosition();
             const auto globalTranslationDifference = newTranslation - oldTranslation;
 
             // Calculate rotation change
-            const base::Quaterniond& oldRotation{globalPose->rotation};
+            const auto& oldRotation = globalPose->getRotation();
             const auto rotationChange = newRotation * oldRotation.inverse();
 
             // Set up processing pool
@@ -499,12 +495,12 @@ namespace mars
             std::set<std::shared_ptr<mars::interfaces::DynamicObject>> processedObjects;
 
             // Process linked dynamic objects
-            const mars::utils::Vector zero{0.0, 0.0, 0.0};
+            const auto zero = mars::utils::Vector{0.0, 0.0, 0.0};
             mars::utils::Vector position;
             while(!processingPool.empty())
             {
                 // Get next object
-                std::shared_ptr<mars::interfaces::DynamicObject>& currentObject = processingPool.back();
+                std::shared_ptr<mars::interfaces::DynamicObject> currentObject = processingPool.back();
                 processingPool.pop_back();
 
                 // Set new transformation
@@ -515,7 +511,7 @@ namespace mars
                 }
                 else // rotate
                 {
-                    reinterpret_cast<mars::ode_physics::Frame*>(currentObject.get())->rotateAtPoint(globalPose->position, rotationChange, false);
+                    dynamic_cast<mars::ode_physics::Frame*>(currentObject.get())->rotateAtPoint(globalPose->getPosition(), rotationChange, false);
                 }
 
                 // Reset velocities
@@ -526,7 +522,7 @@ namespace mars
                 processedObjects.insert(currentObject);
 
                 // Extend processing pool
-                for (auto& linkedObject: currentObject->getLinkedFrames())
+                for (const auto& linkedObject: currentObject->getLinkedFrames())
                 {
                     if (processedObjects.find(linkedObject) != processedObjects.end())
                     {
@@ -534,7 +530,7 @@ namespace mars
                         continue;
                     }
 
-                    const auto& it = std::find(processingPool.begin(), processingPool.end(), linkedObject);
+                    const auto it = std::find(processingPool.begin(), processingPool.end(), linkedObject);
                     if (it != processingPool.end())
                     {
                         // already planned for processing
@@ -546,10 +542,10 @@ namespace mars
             }
 
             // update config map
-            const mars::interfaces::AbsolutePose* const parentPose{getAbsolutePose(origin)};
-            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
+            const auto* const parentPose = getAbsolutePose(origin);
+            auto configMap = dataWidget_->getConfigMap();
 
-            const auto localTranslationDifference = parentPose->rotation.inverse() * globalTranslationDifference;
+            const auto localTranslationDifference = parentPose->getRotation().inverse() * globalTranslationDifference;
             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"] = 
                 double(configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["x"]) + localTranslationDifference.x();
             configMap[constants::kLocalCoordinateGroupName][constants::kLocalPositionName]["y"] = 

@@ -208,7 +208,7 @@ namespace mars
             configmaps::ConfigMap map;
             map["frameID"] = static_cast<std::string>(childFrameId);
 
-            const std::string editPatternBasePath = std::string{"../"} + *currentNodeName_ + std::string{"/"};
+            const auto editPatternBasePath = std::string{"../"} + *currentNodeName_ + std::string{"/"};
             // TODO: Factor out based on origin of items
             // mars types
             if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)})
@@ -317,7 +317,7 @@ namespace mars
                 std::string{constants::kLocalPositionName} : std::string{constants::kGlobalPositionName};
 
             // @rotate: rotate==!translate
-            bool rotate = mars::utils::matchPattern("*rotation/*", name);
+            const bool rotate = mars::utils::matchPattern("*rotation/*", name);
 
             if(rotate)
             {
@@ -330,7 +330,7 @@ namespace mars
                         configMap[coordinateGroup]["rotation"]["euler"]["beta"],
                         configMap[coordinateGroup]["rotation"]["euler"]["gamma"]
                     };
-                    auto quaternion = mars::utils::eulerToQuaternion(eulerRotation);
+                    const auto quaternion = mars::utils::eulerToQuaternion(eulerRotation);
                     auto quaternionConfigItem = mars::utils::quaternionToConfigItem(quaternion);
                     configMap[coordinateGroup]["rotation"]["quaternion"].updateMap(quaternionConfigItem);
                 }
@@ -344,7 +344,7 @@ namespace mars
                         configMap[coordinateGroup]["rotation"]["quaternion"]["y"],
                         configMap[coordinateGroup]["rotation"]["quaternion"]["z"]
                     };
-                    auto eulerRotation = mars::utils::quaternionTosRotation(quaternion);
+                    const auto eulerRotation = mars::utils::quaternionTosRotation(quaternion);
                     configmaps::ConfigItem eulerConfigItem;
                     eulerConfigItem["alpha"] = eulerRotation.alpha;
                     eulerConfigItem["beta"]  = eulerRotation.beta;
@@ -566,10 +566,10 @@ namespace mars
             dataWidget_->setDisabled(true);
             refreshValuesButton_->setDisabled(true);
 
-            const envire::core::FrameId currentNodeFrameId{frameId.toStdString()};
-            const envire::core::FrameId parentNodeFrameId{parentFrameId.toStdString()};
+            const auto currentNodeFrameId = envire::core::FrameId{frameId.toStdString()};
+            const auto parentNodeFrameId  = envire::core::FrameId{parentFrameId.toStdString()};
 
-            std::string debugText{currentNodeFrameId};
+            auto debugText = std::string{currentNodeFrameId};
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
@@ -636,9 +636,9 @@ namespace mars
                 return;
             }
 
-            configmaps::ConfigMap configMap = dataWidget_->getConfigMap();
-            const auto& origin = envire::core::FrameId{static_cast<std::string>(configMap["parent frameID"])};
-            const auto& target = envire::core::FrameId{static_cast<std::string>(configMap["frameID"])};
+            auto configMap = dataWidget_->getConfigMap();
+            const auto& origin = envire::core::FrameId{configMap["parent frameID"].toString()};
+            const auto& target = envire::core::FrameId{configMap["frameID"].toString()};
 
             switch(*currentNodeType_)
             {

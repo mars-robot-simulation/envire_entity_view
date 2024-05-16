@@ -29,7 +29,7 @@ CMAKE_USE_FULL_RPATH("${CMAKE_INSTALL_PREFIX}/lib")
 #Get linker and compiler flags from pkg-config
 pkg_check_modules(PKGCONFIG REQUIRED
     envire_core
-    envire_base_types
+    envire_types
     lib_manager
     configmaps
     config_map_gui

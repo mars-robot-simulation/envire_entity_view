@@ -22,25 +22,25 @@
 #include <mars_core/SimMotor.hpp>
 
 // envire base types
-#include <envire_base_types/Link.hpp>
-#include <envire_base_types/Inertial.hpp>
-#include <envire_base_types/World.hpp>
-#include <envire_base_types/geometry/Box.hpp>
-#include <envire_base_types/geometry/Capsule.hpp>
-#include <envire_base_types/geometry/Cylinder.hpp>
-#include <envire_base_types/geometry/Material.hpp>
-#include <envire_base_types/geometry/Mesh.hpp>
-#include <envire_base_types/geometry/Plane.hpp>
-#include <envire_base_types/geometry/Sphere.hpp>
-#include <envire_base_types/joints/Continuous.hpp>
-#include <envire_base_types/joints/Fixed.hpp>
-#include <envire_base_types/joints/Revolute.hpp>
-#include <envire_base_types/joints/Prismatic.hpp>
-#include <envire_base_types/motors/DC.hpp>
-#include <envire_base_types/motors/DirectEffort.hpp>
-#include <envire_base_types/motors/PID.hpp>
-#include <envire_base_types/sensors/CameraSensor.hpp>
-#include <envire_base_types/sensors/RaySensor.hpp>
+#include <envire_types/Link.hpp>
+#include <envire_types/Inertial.hpp>
+#include <envire_types/World.hpp>
+#include <envire_types/geometry/Box.hpp>
+#include <envire_types/geometry/Capsule.hpp>
+#include <envire_types/geometry/Cylinder.hpp>
+#include <envire_types/geometry/Material.hpp>
+#include <envire_types/geometry/Mesh.hpp>
+#include <envire_types/geometry/Plane.hpp>
+#include <envire_types/geometry/Sphere.hpp>
+#include <envire_types/joints/Continuous.hpp>
+#include <envire_types/joints/Fixed.hpp>
+#include <envire_types/joints/Revolute.hpp>
+#include <envire_types/joints/Prismatic.hpp>
+#include <envire_types/motors/DC.hpp>
+#include <envire_types/motors/DirectEffort.hpp>
+#include <envire_types/motors/PID.hpp>
+#include <envire_types/sensors/CameraSensor.hpp>
+#include <envire_types/sensors/RaySensor.hpp>
 
 #include <iostream>
 #include <mars_utils/misc.h>
@@ -260,26 +260,26 @@ namespace mars
                 dataWidget_->setEditPattern(dataItem->getEditPattern(editPatternBasePath));
                 map.append(dataItem->getConfigMap());
             }
-            // envire_base_types
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::Inertial>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::Link>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::World>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Box>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Capsule>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Cylinder>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Material>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Mesh>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Plane>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::geometry::Sphere>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::joints::Continuous>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::joints::Fixed>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::joints::Prismatic>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::joints::Revolute>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::motors::DC>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::motors::DirectEffort>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::motors::PID>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::sensors::CameraSensor>(itemType, map)) {}
-            else if (tryAppendingConfigMapForEnvireBaseType<envire::base_types::sensors::RaySensor>(itemType, map)) {}
+            // envire_types
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::Inertial>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::Link>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::World>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Box>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Capsule>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Cylinder>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Material>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Mesh>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Plane>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::geometry::Sphere>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::joints::Continuous>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::joints::Fixed>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::joints::Prismatic>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::joints::Revolute>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::motors::DC>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::motors::DirectEffort>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::motors::PID>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::sensors::CameraSensor>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::sensors::RaySensor>(itemType, map)) {}
             else 
             {
                 // unhandled item type

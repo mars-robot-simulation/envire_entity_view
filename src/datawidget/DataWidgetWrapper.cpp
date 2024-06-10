@@ -18,6 +18,7 @@
 #include <mars_ode_physics/objects/Frame.hpp>
 #include <mars_interfaces/sim/CollisionInterface.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
+#include <mars_interfaces/sim/ContactPluginInterface.hpp>
 #include <mars_interfaces/sensor_bases.h>
 #include <mars_core/SimMotor.hpp>
 
@@ -224,6 +225,13 @@ namespace mars
                     boost::dynamic_pointer_cast<envire::core::Item<mars::interfaces::CollisionInterfaceItem>>(currentItemPtr_)->getData();
                 dataWidget_->setEditPattern(dataItem.collisionInterface->getEditPattern(editPatternBasePath));
                 map.append(dataItem.collisionInterface->getConfigMap());
+            }
+            else if (itemType == std::type_index{typeid(envire::core::Item<mars::interfaces::ContactPluginInterfaceItem>)})
+            {
+                const auto dataItem =
+                    boost::dynamic_pointer_cast<envire::core::Item<mars::interfaces::ContactPluginInterfaceItem>>(currentItemPtr_)->getData();
+                dataWidget_->setEditPattern(dataItem.contactPluginInterface->getEditPattern(editPatternBasePath));
+                map.append(dataItem.contactPluginInterface->getConfigMap());
             }
             else if (itemType == std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)})
             {

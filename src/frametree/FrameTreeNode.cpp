@@ -45,6 +45,7 @@
 #include <mars_interfaces/sim/ControlCenter.h>
 #include <mars_interfaces/sim/DynamicObject.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
+#include <mars_interfaces/sim/ContactPluginInterface.hpp>
 #include <mars_interfaces/sensor_bases.h>
 
 
@@ -80,10 +81,11 @@ namespace mars
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::ode_collision::Object>>)}, "Collision Object"},
             // mars interfaces
             {std::type_index{typeid(envire::core::Item<mars::interfaces::AbsolutePose>)}, "Absolute Pose"},
-            {std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)}, "Collision Interface Item"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)}, "Collision Interface"},
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)}, "Sub Control Center"},
-            {std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)}, "Dynamic Object Item"},
-            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint Interface Item"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)}, "Dynamic Object"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint Interface"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::ContactPluginInterfaceItem>)}, "Contact Plugin"},
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>)}, "Base Sensor"}
         };
 

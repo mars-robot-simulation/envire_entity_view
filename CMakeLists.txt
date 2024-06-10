@@ -33,6 +33,7 @@ pkg_check_modules(PKGCONFIG REQUIRED
     lib_manager
     configmaps
     config_map_gui
+    main_gui
     mars_utils
     mars_interfaces
     mars_core

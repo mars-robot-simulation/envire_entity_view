@@ -10,7 +10,7 @@
 #include <QVBoxLayout>
 #include <QPushButton>
 
-#include <mars/config_map_gui/DataWidget.h>
+#include <config_map_gui/DataWidget.h>
 #include <cfg_manager/CFGManagerInterface.h>
 
 #include <envire_core/graph/EnvireGraph.hpp>

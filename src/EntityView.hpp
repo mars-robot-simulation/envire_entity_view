@@ -9,7 +9,7 @@
 
 #include <lib_manager/LibManager.hpp>
 #include <cfg_manager/CFGManagerInterface.h>
-#include <mars/main_gui/GuiInterface.h>
+#include <main_gui/GuiInterface.h>
 
 #include <mars_interfaces/sim/MarsPluginTemplateGUI.h>
 #include <mars_interfaces/Logging.hpp>

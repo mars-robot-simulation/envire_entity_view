@@ -33,6 +33,14 @@ namespace mars
             setupGUI();
         }
 
+        void EntityView::reset()
+        {
+            if (entityViewWidget_)
+            {
+                entityViewWidget_->reset();
+            }
+        }
+
         EntityView::~EntityView()
         {
             if(mainGui_)

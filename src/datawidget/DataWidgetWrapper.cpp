@@ -76,9 +76,19 @@ namespace mars
             QObject::connect(dataWidget_, SIGNAL(valueChanged(std::string, std::string)), this, SLOT(slotValueChanged(std::string, std::string)));
             dataWidget_->setDisabled(true);
             QVBoxLayout* layout = new QVBoxLayout{this};
-            layout->addWidget(refreshValuesButton_);
             layout->addWidget(dataWidget_);
+            layout->addWidget(refreshValuesButton_);
             setLayout(layout);
+        }
+
+        void DataWidgetWrapper::reset()
+        {
+            currentNodeType_ = boost::none;
+            currentNodeName_ = boost::none;
+            currentItemType_ = boost::none;
+            currentItemPtr_ = nullptr;
+            dataWidget_->setDisabled(true);
+            refreshValuesButton_->setDisabled(true);
         }
 
         envire::core::ItemBase::Ptr DataWidgetWrapper::getItem(const envire::core::FrameId& frameId, std::type_index itemType, boost::uuids::uuid itemUUID)
@@ -567,33 +577,24 @@ namespace mars
             QString frameId, QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType, 
             boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName)
         {
-            currentNodeType_ = nodeType;
-            currentNodeName_ = boost::none;
-            currentItemType_ = boost::none;
-            currentItemPtr_ = nullptr;
-            dataWidget_->setDisabled(true);
-            refreshValuesButton_->setDisabled(true);
+            reset();
 
+            currentNodeType_ = nodeType;
             const auto currentNodeFrameId = envire::core::FrameId{frameId.toStdString()};
             const auto parentNodeFrameId  = envire::core::FrameId{parentFrameId.toStdString()};
 
-            auto debugText = std::string{currentNodeFrameId};
             switch (nodeType)
             {
                 case NodeType::kFrameNode:
                     refreshValuesButton_->setEnabled(true);
                     currentNodeName_ = frameId.toStdString();
                     setupDataWidgetForFrame(currentNodeFrameId, parentNodeFrameId);
-                    debugText += " (frame node)";
                     break;
                 case NodeType::kChildrenGroupNode:
-                    debugText += " (children group node)";
                     break;
                 case NodeType::kItemGroupNode:
-                    debugText += " (item group node)";
                     break;
                 case NodeType::kItemTypeGroupNode:
-                    debugText += " (item type group node)";
                     break;
                 case NodeType::kItemNode:
                     assert(itemUUID.has_value());
@@ -602,12 +603,10 @@ namespace mars
                     currentNodeName_ = *itemName;
                     currentItemType_ = itemType;
                     setupDataWidgetForItem(currentNodeFrameId, parentNodeFrameId, *itemUUID);
-                    debugText += " (item node); UUID: " + boost::uuids::to_string(*itemUUID);
                     break;
                 default:
-                    debugText += " (other node)";
+                    break;
             }
-            std::cout << "Item in view selected: " << debugText << std::endl;
         }
 
         void DataWidgetWrapper::slotValueChanged(std::string name, std::string value)
@@ -617,8 +616,6 @@ namespace mars
                 throw std::logic_error("slotValueChanged called with no node selected.");
             }
 
-            std::cout << "slotValueChanged called; name: " << name << ", value: " << value << std::endl;
-            
             switch(*currentNodeType_)
             {
                 case NodeType::kFrameNode:

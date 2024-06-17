@@ -32,7 +32,8 @@ namespace mars
             void operator=(const FrameTreeWidget&) = delete;
             FrameTreeWidget(FrameTreeWidget&&) = delete;
             void operator=(FrameTreeWidget&&) = delete;
-        
+
+            void reset();
         private:
             FrameTreeView* frameTreeView_;
             FrameTreeModel* frameTreeModel_;

@@ -43,5 +43,11 @@ namespace mars
             layout->addWidget(splitter);
             setLayout(layout);
         }
+
+        void EntityViewWidget::reset()
+        {
+            frameTreeWidget_->reset();
+            dataWidgetWrapper_->reset();
+        }
     } // end namespace entity_view
 } // end namespace mars

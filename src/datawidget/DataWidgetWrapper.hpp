@@ -55,6 +55,8 @@ namespace mars
             void operator=(const DataWidgetWrapper&) = delete;
             DataWidgetWrapper(DataWidgetWrapper&&) = delete;
             void operator=(DataWidgetWrapper&&) = delete;
+
+            void reset();
         private:
             /// methods
             // Getter

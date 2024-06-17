@@ -39,6 +39,14 @@ namespace mars
             setLayout(layout);
         }
 
+        void FrameTreeWidget::reset()
+        {
+            if (frameTreeModel_)
+            {
+                frameTreeModel_->slotRebuildTree();
+            }
+        }
+
         void FrameTreeWidget::slotSelectedItem(
             const QString frameId, const QString parentFrameId, NodeType nodeType, boost::optional<std::type_index> itemType,
             boost::optional<boost::uuids::uuid> itemUUID, boost::optional<std::string> itemName)

@@ -42,7 +42,7 @@ namespace mars
 
             // --- MarsPluginTemplateGUI ---
             void init();
-            void reset() {};
+            void reset();
             void update(mars::interfaces::sReal time_ms) {};
 
             // --- MenuInterface ---

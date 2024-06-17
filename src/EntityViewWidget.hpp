@@ -35,6 +35,8 @@ namespace mars
             void operator=(const EntityViewWidget&) = delete;
             EntityViewWidget(EntityViewWidget&&) = delete;
             void operator=(EntityViewWidget&&) = delete;
+
+            void reset();
         private:
             std::shared_ptr<const envire::core::EnvireGraph> envireGraph_;
             mars::interfaces::ControlCenter* controlCenter_;

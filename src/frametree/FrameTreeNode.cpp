@@ -324,13 +324,11 @@ namespace mars
 
                 // Add items for current type as children item group node
                 const envire::core::Frame::ItemList& items = envireGraph.getItems(frameId_, itemType);
-                int localItemCounter = 1;
                 for (const auto& item : items)
                 {
-                    boost::optional<std::string> itemName = itemTypeName.has_value() ? boost::optional<std::string>{*itemTypeName + std::string{" #"} + std::to_string(localItemCounter)} : boost::none;
+                    boost::optional<std::string> itemName = itemTypeName.has_value() ? boost::optional<std::string>{*itemTypeName} : boost::none;
                     itemGroupNode_->appendChild(
                         new FrameTreeNode{frameId_, envireGraph, NodeType::kItemNode, itemType, item->getID(), itemName});
-                    ++localItemCounter;
                 }
             }
         }

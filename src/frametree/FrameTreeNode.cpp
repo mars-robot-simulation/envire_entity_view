@@ -35,6 +35,7 @@
 #include <envire_types/motors/PID.hpp>
 #include <envire_types/sensors/CameraSensor.hpp>
 #include <envire_types/sensors/RaySensor.hpp>
+#include <envire_types/sensors/Joint6DOFSensor.hpp>
 // mars core
 #include <mars_core/SimMotor.hpp>
 // mars ode collisions
@@ -75,18 +76,19 @@ namespace mars
             {std::type_index{typeid(envire::core::Item<envire::types::motors::PID>)}, "Motor PID (EnviRe)"},
             {std::type_index{typeid(envire::core::Item<envire::types::sensors::CameraSensor>)}, "Sensor Camera (EnviRe)"},
             {std::type_index{typeid(envire::core::Item<envire::types::sensors::RaySensor>)}, "Sensor Ray Sensor (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::types::sensors::Joint6DOFSensor>)}, "Joint 6 DOF Sensor (EnviRe)"},
             // mars core
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)}, "SimMotor"},
             // mars ode collisions
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::ode_collision::Object>>)}, "Collision Object"},
             // mars interfaces
             {std::type_index{typeid(envire::core::Item<mars::interfaces::AbsolutePose>)}, "Absolute Pose"},
-            {std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)}, "Collision Interface"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::CollisionInterfaceItem>)}, "Collision Space"},
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::SubControlCenter>>)}, "Sub Control Center"},
             {std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)}, "Dynamic Object"},
-            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint Interface"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint"},
             {std::type_index{typeid(envire::core::Item<mars::interfaces::ContactPluginInterfaceItem>)}, "Contact Plugin"},
-            {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>)}, "Base Sensor"}
+            {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>)}, "Sensor"}
         };
 
         FrameTreeNode::FrameTreeNode(

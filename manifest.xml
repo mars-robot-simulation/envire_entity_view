@@ -11,5 +11,5 @@
     <depend package="tools/configmaps" />
     <depend package="envire/envire_core" />
     <depend package="envire/envire_types" />
-    <depend package="qt4" />
+    <depend package="qt4" optional="1"  />
 </package>

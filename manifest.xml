@@ -7,6 +7,7 @@
     <depend package="simulation/lib_manager" />
     <depend package="simulation/gui_collection/config_map_gui" />
     <depend package="simulation/gui_collection/main_gui" />
+    <depend package"simulation/mars2/mars_core" />
     <depend package="simulation/mars2/mars_interfaces" />
     <depend package="tools/configmaps" />
     <depend package="envire/envire_core" />

@@ -35,6 +35,7 @@
 #include <envire_types/motors/PID.hpp>
 #include <envire_types/sensors/CameraSensor.hpp>
 #include <envire_types/sensors/RaySensor.hpp>
+#include <envire_types/sensors/RotatingRaySensor.hpp>
 #include <envire_types/sensors/Joint6DOFSensor.hpp>
 // mars core
 #include <mars_core/SimMotor.hpp>
@@ -75,7 +76,8 @@ namespace mars
             {std::type_index{typeid(envire::core::Item<envire::types::motors::DirectEffort>)}, "Motor Direct Effort (EnviRe)"},
             {std::type_index{typeid(envire::core::Item<envire::types::motors::PID>)}, "Motor PID (EnviRe)"},
             {std::type_index{typeid(envire::core::Item<envire::types::sensors::CameraSensor>)}, "Sensor Camera (EnviRe)"},
-            {std::type_index{typeid(envire::core::Item<envire::types::sensors::RaySensor>)}, "Sensor Ray Sensor (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::types::sensors::RaySensor>)}, "Sensor RaySensor (EnviRe)"},
+            {std::type_index{typeid(envire::core::Item<envire::types::sensors::RotatingRaySensor>)}, "Sensor RotatingRaySensor (EnviRe)"},
             {std::type_index{typeid(envire::core::Item<envire::types::sensors::Joint6DOFSensor>)}, "Joint 6 DOF Sensor (EnviRe)"},
             // mars core
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::core::SimMotor>>)}, "SimMotor"},

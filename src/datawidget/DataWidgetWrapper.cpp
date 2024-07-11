@@ -42,6 +42,7 @@
 #include <envire_types/motors/PID.hpp>
 #include <envire_types/sensors/CameraSensor.hpp>
 #include <envire_types/sensors/RaySensor.hpp>
+#include <envire_types/sensors/RotatingRaySensor.hpp>
 
 #include <iostream>
 #include <mars_utils/misc.h>
@@ -298,6 +299,7 @@ namespace mars
             else if (tryAppendingConfigMapForEnvireBaseType<envire::types::motors::PID>(itemType, map)) {}
             else if (tryAppendingConfigMapForEnvireBaseType<envire::types::sensors::CameraSensor>(itemType, map)) {}
             else if (tryAppendingConfigMapForEnvireBaseType<envire::types::sensors::RaySensor>(itemType, map)) {}
+            else if (tryAppendingConfigMapForEnvireBaseType<envire::types::sensors::RotatingRaySensor>(itemType, map)) {}
             else 
             {
                 // unhandled item type

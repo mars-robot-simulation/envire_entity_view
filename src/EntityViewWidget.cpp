@@ -23,9 +23,9 @@ namespace mars
             cfg_manager::CFGManagerInterface* cfg, 
             mars::interfaces::ControlCenter* controlCenter) 
             : mars::main_gui::BaseWidget(parent, cfg, "EntityViewWidget"),
-            controlCenter_(controlCenter),
-            frameTreeWidget_(new FrameTreeWidget{this}),
-            dataWidgetWrapper_(new DataWidgetWrapper{this, controlCenter})
+            controlCenter_{controlCenter},
+            frameTreeWidget_{new FrameTreeWidget{this}},
+            dataWidgetWrapper_{new DataWidgetWrapper{this, controlCenter}}
         {
             QObject::connect(
                 frameTreeWidget_, SIGNAL(signalSelectedItem(
@@ -35,11 +35,11 @@ namespace mars
                     QString, QString, NodeType, boost::optional<std::type_index>, 
                     boost::optional<boost::uuids::uuid>, boost::optional<std::string>)));
 
-            QSplitter* splitter = new QSplitter(this);
+            QSplitter* splitter = new QSplitter{this};
             splitter->addWidget(frameTreeWidget_);
             splitter->addWidget(dataWidgetWrapper_);
             
-            QVBoxLayout* layout = new QVBoxLayout(this);
+            QVBoxLayout* layout = new QVBoxLayout{this};
             layout->addWidget(splitter);
             setLayout(layout);
         }

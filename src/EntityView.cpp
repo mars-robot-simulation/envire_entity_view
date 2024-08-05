@@ -19,7 +19,7 @@ namespace mars
         EntityView::EntityView(lib_manager::LibManager* theManager) :
             mars::interfaces::MarsPluginTemplateGUI(theManager, "entity_view"),
             mars::main_gui::MenuInterface(),
-            entityViewWidget_(nullptr)
+            entityViewWidget_{nullptr}
         {
             getLibrary("cfg_manager", cfg_);
             getLibrary("main_gui", mainGui_);
@@ -66,7 +66,7 @@ namespace mars
             // widget not ready? Create!
             if(!entityViewWidget_)
             {
-                entityViewWidget_ = new EntityViewWidget(nullptr, cfg_, control);
+                entityViewWidget_ = new EntityViewWidget{nullptr, cfg_, control};
             }
 
             // Toggle docking of widget

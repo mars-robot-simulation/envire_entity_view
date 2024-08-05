@@ -36,8 +36,8 @@ namespace mars
             void operator=(EntityView&&) = delete;
 
             // --- LibInterface ---
-            int getLibVersion() const override {return 1;}
-            const std::string getLibName() const override {return std::string("entity_view");}
+            int getLibVersion() const override { return 1; }
+            const std::string getLibName() const override { return std::string{"entity_view"}; }
             CREATE_MODULE_INFO();
 
             // --- MarsPluginTemplateGUI ---

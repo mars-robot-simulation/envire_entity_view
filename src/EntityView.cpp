@@ -56,6 +56,7 @@ namespace mars
 
             if(entityViewWidget_)
             {
+                // NOTE: Deleting the widget here breaks the ability to save the dock geometry in gui_collection/main_gui.
                 // delete entityViewWidget_;
                 entityViewWidget_ = nullptr;
             }

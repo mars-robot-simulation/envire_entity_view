@@ -56,7 +56,7 @@ namespace mars
 
             if(entityViewWidget_)
             {
-                delete entityViewWidget_;
+                // delete entityViewWidget_;
                 entityViewWidget_ = nullptr;
             }
         }

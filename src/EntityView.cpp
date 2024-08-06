@@ -53,13 +53,6 @@ namespace mars
                 libManager->releaseLibrary(cfg_->getLibName());
                 cfg_ = nullptr;
             }
-
-            if(entityViewWidget_)
-            {
-                // NOTE: Deleting the widget here breaks the ability to save the dock geometry in gui_collection/main_gui.
-                // delete entityViewWidget_;
-                entityViewWidget_ = nullptr;
-            }
         }
 
         void EntityView::menuAction(int action, bool checked)
@@ -67,19 +60,21 @@ namespace mars
             // widget not ready? Create!
             if(!entityViewWidget_)
             {
+                // NOTE: Parent will be set inside main_gui::MyQDockWidget
                 entityViewWidget_ = new EntityViewWidget{nullptr, cfg_, control};
             }
 
             // Toggle docking of widget
             if (entityViewWidget_->isHidden())
             {
-                mainGui_->addDockWidget(entityViewWidget_, 1);
+                mainGui_->addDockWidget(entityViewWidget_, 0);
                 entityViewWidget_->show();
             }
             else
             {
                 entityViewWidget_->hide();
-                mainGui_->removeDockWidget(entityViewWidget_, 1);
+                mainGui_->removeDockWidget(entityViewWidget_, 0);
+                entityViewWidget_ = nullptr;
             }
         }
 

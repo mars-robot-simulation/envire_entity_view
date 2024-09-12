@@ -43,6 +43,10 @@ namespace mars
 
         EntityView::~EntityView()
         {
+            // TODO: Remove menu actions.
+            // mainGui_->removeMenuAction("../Edit/Entity Viewer", 0, this);
+            // mainGui_->removeMenuAction("../Edit/", 0, NULL, 0, "", 0, -1);
+
             if(mainGui_)
             {
                 libManager->releaseLibrary(mainGui_->getLibName());

@@ -48,6 +48,7 @@
 #include <mars_interfaces/sim/DynamicObject.hpp>
 #include <mars_interfaces/sim/JointInterface.h>
 #include <mars_interfaces/sim/ContactPluginInterface.hpp>
+#include <mars_interfaces/sim/ItemPlugin.hpp>
 #include <mars_interfaces/sensor_bases.h>
 
 
@@ -90,6 +91,7 @@ namespace mars
             {std::type_index{typeid(envire::core::Item<mars::interfaces::DynamicObjectItem>)}, "Dynamic Object"},
             {std::type_index{typeid(envire::core::Item<mars::interfaces::JointInterfaceItem>)}, "Joint"},
             {std::type_index{typeid(envire::core::Item<mars::interfaces::ContactPluginInterfaceItem>)}, "Contact Plugin"},
+            {std::type_index{typeid(envire::core::Item<mars::interfaces::ItemPluginItem>)}, "Item Plugin"},
             {std::type_index{typeid(envire::core::Item<std::shared_ptr<mars::interfaces::BaseSensor>>)}, "Sensor"}
         };
 
